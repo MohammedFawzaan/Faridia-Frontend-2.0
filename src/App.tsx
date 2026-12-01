@@ -14,6 +14,7 @@ import {
   PATIENT_ROLES,
   PRESCRIPTION_READ_ROLES,
   QUEUE_READ_ROLES,
+  SETUP_ROLES,
 } from '@/utils/roles'
 
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
@@ -27,6 +28,7 @@ const PatientViewPage = lazy(() => import('@/pages/PatientViewPage'))
 const PatientNewPage = lazy(() => import('@/pages/PatientNewPage'))
 const PatientEditPage = lazy(() => import('@/pages/PatientEditPage'))
 const DoctorsPage = lazy(() => import('@/pages/DoctorsPage'))
+const SetupPage = lazy(() => import('@/pages/SetupPage'))
 const QueuePage = lazy(() => import('@/pages/QueuePage'))
 const ConsultationPage = lazy(() => import('@/pages/ConsultationPage'))
 const BillPrintPage = lazy(() => import('@/pages/BillPrintPage'))
@@ -60,6 +62,13 @@ const router = createBrowserRouter([
                     children: [
                       { path: '/users', element: <UsersPage /> },
                       { path: '/doctors', element: <DoctorsPage /> },
+                    ],
+                  },
+                  {
+                    element: <RequireRole roles={SETUP_ROLES} />,
+                    children: [
+                      { path: '/setup', element: <SetupPage /> },
+                      { path: '/setup/:section', element: <SetupPage /> },
                     ],
                   },
                   {

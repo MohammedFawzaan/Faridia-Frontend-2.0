@@ -21,6 +21,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
 }
 
 export const MANAGE_USERS_ROLES: UserRole[] = ['Admin', 'superadmin', 'it']
+export const SETUP_ROLES: UserRole[] = MANAGE_USERS_ROLES
 export const PATIENT_ROLES: UserRole[] = ['reception', 'Admin', 'superadmin']
 export const OPD_DESK_ROLES: UserRole[] = PATIENT_ROLES
 export const CONSULT_ROLES: UserRole[] = ['doctor', 'all-doctor']

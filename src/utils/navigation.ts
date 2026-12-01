@@ -1,6 +1,6 @@
-import { ListOrdered, Stethoscope, UserCog, UsersRound, type LucideIcon } from 'lucide-react'
+import { ListOrdered, SlidersHorizontal, Stethoscope, UserCog, UsersRound, type LucideIcon } from 'lucide-react'
 import type { UserRole } from '@/types/auth'
-import { MANAGE_USERS_ROLES, PATIENT_ROLES, QUEUE_READ_ROLES } from './roles'
+import { MANAGE_USERS_ROLES, PATIENT_ROLES, QUEUE_READ_ROLES, SETUP_ROLES } from './roles'
 
 export interface NavItem {
   label: string
@@ -31,6 +31,13 @@ const NAV_ITEMS: NavItem[] = [
     description: 'Add and edit the doctors patients are registered with.',
     icon: Stethoscope,
     roles: MANAGE_USERS_ROLES,
+  },
+  {
+    label: 'Setup',
+    to: '/setup',
+    description: 'Keep beds, charges, procedures, medicines and other lists up to date.',
+    icon: SlidersHorizontal,
+    roles: SETUP_ROLES,
   },
   {
     label: 'Users',
