@@ -102,55 +102,43 @@ function AssignModal(props: Omit<AssignFormProps, 'medicines'>) {
 
 interface DispenseModalProps {
   ipdId: number
-  pending: IpdMedicine[]
+  line: IpdMedicine
   onSaved: () => void
   onClose: () => void
 }
 
-function DispenseModal({ ipdId, pending, onSaved, onClose }: DispenseModalProps) {
-  const [given, setGiven] = useState<Record<number, string>>(() =>
-    Object.fromEntries(pending.map((line) => [line.id, String(line.qty)])),
-  )
-  const [errors, setErrors] = useState<Record<number, string>>({})
+function DispenseModal({ ipdId, line, onSaved, onClose }: DispenseModalProps) {
+  const [given, setGiven] = useState(String(line.qty))
+  const [error, setError] = useState('')
 
   return (
     <FormModal
-      title="Dispense medicines"
+      title={`Dispense ${line.medicine}`}
       submitLabel="Mark as dispensed"
       pendingLabel="Saving…"
       onClose={onClose}
       onSubmit={async () => {
-        const next: Record<number, string> = {}
-        for (const line of pending) {
-          const value = given[line.id]
-          if (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 1000) next[line.id] = 'Enter 1 to 1000'
+        if (!/^\d+$/.test(given) || Number(given) < 1 || Number(given) > 1000) {
+          setError('Enter 1 to 1000')
+          return
         }
-        setErrors(next)
-        if (Object.keys(next).length) return
-        await ipdMedicinesService.dispense(
-          ipdId,
-          pending.map((line) => ({ id: line.id, givenQty: Number(given[line.id]) })),
-        )
+        await ipdMedicinesService.dispense(ipdId, [{ id: line.id, givenQty: Number(given) }])
         onSaved()
       }}
     >
-      <p className="font-medium">Enter the quantity actually given for each medicine.</p>
-      {pending.map((line) => (
-        <TextField
-          key={line.id}
-          label={`${line.medicine} (prescribed ${line.qty})`}
-          type="number"
-          inputMode="numeric"
-          min={1}
-          max={1000}
-          value={given[line.id]}
-          error={errors[line.id]}
-          onChange={(event) => {
-            setGiven((current) => ({ ...current, [line.id]: event.target.value }))
-            setErrors({})
-          }}
-        />
-      ))}
+      <TextField
+        label={`Quantity given (prescribed ${line.qty})`}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={1000}
+        value={given}
+        error={error}
+        onChange={(event) => {
+          setGiven(event.target.value)
+          setError('')
+        }}
+      />
     </FormModal>
   )
 }
@@ -162,15 +150,16 @@ interface MedicinesTabProps {
 
 export function MedicinesTab({ admission, role }: MedicinesTabProps) {
   const lines = useResource(ipdMedicinesService.list, admission.id)
-  const [dialog, setDialog] = useState<'assign' | 'dispense' | 'amount' | null>(null)
+  const [dialog, setDialog] = useState<'assign' | 'amount' | null>(null)
+  const [dispensing, setDispensing] = useState<IpdMedicine | null>(null)
   const admitted = admission.status === 'ADMITTED'
-  const pending = (lines.data ?? []).filter((line) => line.status === 'PENDING')
   const canAssign = MEDICINE_ASSIGN_ROLES.includes(role) && admitted
-  const canDispense = MEDICINE_DISPATCH_ROLES.includes(role) && pending.length > 0
+  const canDispense = MEDICINE_DISPATCH_ROLES.includes(role)
   const canBill = PHARMACY_CHARGE_ROLES.includes(role)
 
   const finish = (message: string) => {
     setDialog(null)
+    setDispensing(null)
     toast.success(message)
     lines.reload()
   }
@@ -206,22 +195,31 @@ export function MedicinesTab({ admission, role }: MedicinesTabProps) {
           <span className="badge badge-warning font-semibold">Pending</span>
         ),
     },
+    ...(canDispense
+      ? [
+          {
+            key: 'action',
+            header: '',
+            render: (line: IpdMedicine) =>
+              line.status === 'PENDING' ? (
+                <Button className="btn-sm" onClick={() => setDispensing(line)}>
+                  <PackageCheck className="size-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Dispense</span>
+                </Button>
+              ) : null,
+          },
+        ]
+      : []),
   ]
 
   return (
     <Section title="Medicines" description="Medicines assigned by the nurses and what the pharmacy has given.">
-      {(canAssign || canDispense || canBill) && (
+      {(canAssign || canBill) && (
         <div className="flex flex-wrap gap-2">
           {canAssign && (
             <Button onClick={() => setDialog('assign')}>
               <Plus className="size-5" aria-hidden="true" />
               Assign medicines
-            </Button>
-          )}
-          {canDispense && (
-            <Button onClick={() => setDialog('dispense')}>
-              <PackageCheck className="size-5" aria-hidden="true" />
-              Dispense ({pending.length})
             </Button>
           )}
           {canBill && (
@@ -249,12 +247,12 @@ export function MedicinesTab({ admission, role }: MedicinesTabProps) {
           onSaved={() => finish('The medicines were assigned')}
         />
       )}
-      {dialog === 'dispense' && (
+      {dispensing && (
         <DispenseModal
           ipdId={admission.id}
-          pending={pending}
-          onClose={() => setDialog(null)}
-          onSaved={() => finish('The medicines were dispensed')}
+          line={dispensing}
+          onClose={() => setDispensing(null)}
+          onSaved={() => finish('The medicine was dispensed')}
         />
       )}
       {dialog === 'amount' && (

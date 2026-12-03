@@ -85,6 +85,18 @@
   }
 }
 
+.alert-info {
+  background-color: #e3f1fb;
+  border-color: #a9d2f2;
+  color: #14395c;
+}
+
+.alert-success {
+  background-color: #e1f5eb;
+  border-color: #a4dcbf;
+  color: #14573a;
+}
+
 @media print {
   .no-print {
     display: none !important;
