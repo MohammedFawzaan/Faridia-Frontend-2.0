@@ -8,7 +8,10 @@ import { RootLayout } from '@/layouts/RootLayout'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import { PublicOnly, RequireAuth, RequirePasswordSet, RequireRole } from '@/routes/guards'
 import {
+  ADMISSION_ROLES,
   CONSULT_ROLES,
+  DIET_ROLES,
+  IPD_VIEW_ROLES,
   MANAGE_USERS_ROLES,
   OPD_DESK_ROLES,
   PATIENT_ROLES,
@@ -31,6 +34,13 @@ const DoctorsPage = lazy(() => import('@/pages/DoctorsPage'))
 const SetupPage = lazy(() => import('@/pages/SetupPage'))
 const QueuePage = lazy(() => import('@/pages/QueuePage'))
 const ConsultationPage = lazy(() => import('@/pages/ConsultationPage'))
+const AdmissionNewPage = lazy(() => import('@/pages/AdmissionNewPage'))
+const AdmissionViewPage = lazy(() => import('@/pages/AdmissionViewPage'))
+const IpdListPage = lazy(() => import('@/pages/IpdListPage'))
+const DietPage = lazy(() => import('@/pages/DietPage'))
+const IpdBillPrintPage = lazy(() => import('@/pages/IpdBillPrintPage'))
+const IpdReceiptPrintPage = lazy(() => import('@/pages/IpdReceiptPrintPage'))
+const DischargeSlipPage = lazy(() => import('@/pages/DischargeSlipPage'))
 const BillPrintPage = lazy(() => import('@/pages/BillPrintPage'))
 const PrescriptionPrintPage = lazy(() => import('@/pages/PrescriptionPrintPage'))
 
@@ -80,6 +90,21 @@ const router = createBrowserRouter([
                     children: [{ path: '/queue/:queueId/consult', element: <ConsultationPage /> }],
                   },
                   {
+                    element: <RequireRole roles={ADMISSION_ROLES} />,
+                    children: [{ path: '/queue/:queueId/admit', element: <AdmissionNewPage /> }],
+                  },
+                  {
+                    element: <RequireRole roles={IPD_VIEW_ROLES} />,
+                    children: [
+                      { path: '/ipd', element: <IpdListPage /> },
+                      { path: '/admissions/:admissionId', element: <AdmissionViewPage /> },
+                    ],
+                  },
+                  {
+                    element: <RequireRole roles={DIET_ROLES} />,
+                    children: [{ path: '/diet', element: <DietPage /> }],
+                  },
+                  {
                     element: <RequireRole roles={PATIENT_ROLES} />,
                     children: [
                       { path: '/patients', element: <PatientsPage /> },
@@ -96,6 +121,14 @@ const router = createBrowserRouter([
                   {
                     element: <RequireRole roles={OPD_DESK_ROLES} />,
                     children: [{ path: '/bills/:billId/print', element: <BillPrintPage /> }],
+                  },
+                  {
+                    element: <RequireRole roles={IPD_VIEW_ROLES} />,
+                    children: [
+                      { path: '/admissions/:admissionId/bill/print', element: <IpdBillPrintPage /> },
+                      { path: '/admissions/:admissionId/discharge-slip', element: <DischargeSlipPage /> },
+                      { path: '/ipd-bills/:billId/print', element: <IpdReceiptPrintPage /> },
+                    ],
                   },
                   {
                     element: <RequireRole roles={PRESCRIPTION_READ_ROLES} />,
