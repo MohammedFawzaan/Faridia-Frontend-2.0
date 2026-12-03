@@ -1,6 +1,15 @@
-import { ListOrdered, SlidersHorizontal, Stethoscope, UserCog, UsersRound, type LucideIcon } from 'lucide-react'
+import {
+  BedDouble,
+  ListOrdered,
+  Salad,
+  SlidersHorizontal,
+  Stethoscope,
+  UserCog,
+  UsersRound,
+  type LucideIcon,
+} from 'lucide-react'
 import type { UserRole } from '@/types/auth'
-import { MANAGE_USERS_ROLES, PATIENT_ROLES, QUEUE_READ_ROLES, SETUP_ROLES } from './roles'
+import { DIET_ROLES, IPD_VIEW_ROLES, MANAGE_USERS_ROLES, PATIENT_ROLES, QUEUE_READ_ROLES, SETUP_ROLES } from './roles'
 
 export interface NavItem {
   label: string
@@ -24,6 +33,20 @@ const NAV_ITEMS: NavItem[] = [
     description: 'See who is waiting today and keep the OPD queue moving.',
     icon: ListOrdered,
     roles: QUEUE_READ_ROLES,
+  },
+  {
+    label: 'IPD',
+    to: '/ipd',
+    description: 'Admitted patients: care, bills and discharge.',
+    icon: BedDouble,
+    roles: IPD_VIEW_ROLES,
+  },
+  {
+    label: 'Diet',
+    to: '/diet',
+    description: 'Set the daily diet of the patients in the wards.',
+    icon: Salad,
+    roles: DIET_ROLES,
   },
   {
     label: 'Doctors',

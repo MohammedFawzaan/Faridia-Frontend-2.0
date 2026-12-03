@@ -196,11 +196,7 @@ export default function ConsultationPage() {
         </Alert>
       ) : (
         <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-          {(failure || errors.form) && (
-            <Alert kind="error" title="Could not save the consultation">
-              {errors.form ?? failure?.message}
-            </Alert>
-          )}
+          {(failure || errors.form) && <Alert kind="error">{errors.form ?? failure?.message}</Alert>}
           <Card title="Symptoms">
             <SymptomPicker
               options={symptomList.data ?? []}

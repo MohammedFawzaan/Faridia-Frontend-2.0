@@ -58,11 +58,7 @@ export default function LoginPage() {
   return (
     <Section title="Welcome back" description="Sign in with your registered mobile number to continue.">
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        {failure && (
-          <Alert kind="error" title="Could not sign in">
-            {failure.message}
-          </Alert>
-        )}
+        {failure && <Alert kind="error">{failure.message}</Alert>}
         <TextField
           label="Mobile number"
           leading={<Smartphone className="size-4" />}

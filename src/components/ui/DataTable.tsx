@@ -24,6 +24,7 @@ interface DataTableProps<T> {
   sortBy?: string
   sortOrder?: SortOrder
   onSort?: (sortKey: string) => void
+  onRowClick?: (row: T) => void
 }
 
 const SKELETON_ROWS = 5
@@ -40,6 +41,7 @@ export function DataTable<T>({
   sortBy,
   sortOrder,
   onSort,
+  onRowClick,
 }: DataTableProps<T>) {
   const loadingFirst = status === 'loading' && rows.length === 0
   const refreshing = status === 'loading' && rows.length > 0
@@ -105,7 +107,27 @@ export function DataTable<T>({
                   </tr>
                 ))
               : rows.map((row) => (
-                  <tr key={rowKey(row)} className="hover:bg-primary/5">
+                  <tr
+                    key={rowKey(row)}
+                    className={`hover:bg-primary/5 ${onRowClick ? 'cursor-pointer' : ''}`}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onClick={
+                      onRowClick
+                        ? (event) => {
+                            if (!(event.target as HTMLElement).closest('a, button, input, select, textarea, label')) {
+                              onRowClick(row)
+                            }
+                          }
+                        : undefined
+                    }
+                    onKeyDown={
+                      onRowClick
+                        ? (event) => {
+                            if (event.key === 'Enter' && event.target === event.currentTarget) onRowClick(row)
+                          }
+                        : undefined
+                    }
+                  >
                     {columns.map((column) => (
                       <td key={column.key} className={column.mobileHidden ? 'hidden sm:table-cell' : undefined}>
                         {column.render(row)}

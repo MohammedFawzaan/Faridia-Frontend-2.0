@@ -101,11 +101,7 @@ export function UserFormModal({ user, isSelf = false, onClose, onSaved }: UserFo
             The first password is the mobile number. The user must set a new password at the first sign-in.
           </Alert>
         )}
-        {failure && (
-          <Alert kind="error" title="Could not save the user">
-            {failure.message}
-          </Alert>
-        )}
+        {failure && <Alert kind="error">{failure.message}</Alert>}
         <TextField
           label="Full name"
           name="name"

@@ -1,6 +1,7 @@
 import { ArrowLeft, BedDouble, MapPin, Pencil, Phone, Siren, Stethoscope } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { PatientAdmissions } from '@/components/ipd/PatientAdmissions'
 import { NewVisitModal } from '@/components/opd/NewVisitModal'
 import { VisitList } from '@/components/opd/VisitList'
 import { PatientAvatar } from '@/components/patients/PatientAvatar'
@@ -22,7 +23,6 @@ const TABS = [
 ]
 
 const EMPTY_TEXT = {
-  ipd: { icon: BedDouble, title: 'No IPD admissions yet', subject: 'IPD admissions' },
   emergency: { icon: Siren, title: 'No emergency visits yet', subject: 'Emergency visits' },
 }
 
@@ -66,7 +66,7 @@ export default function PatientViewPage() {
     ['LG number', patient.lgNumber ?? '—'],
     ['Registered', formatDate(patient.createdAt)],
   ]
-  const empty = tab === 'opd' ? null : EMPTY_TEXT[tab]
+  const empty = tab === 'emergency' ? EMPTY_TEXT.emergency : null
 
   return (
     <div className="flex flex-col gap-5">
@@ -135,6 +135,8 @@ export default function PatientViewPage() {
               title={empty.title}
               description={`${empty.subject} will appear here once this module is available in Faridia 2.0.`}
             />
+          ) : tab === 'ipd' ? (
+            <PatientAdmissions patientId={patient.patientId} />
           ) : (
             <VisitList key={visitVersion} patientId={patient.patientId} />
           )}

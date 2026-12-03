@@ -97,11 +97,7 @@ export function DoctorFormModal({ doctor, departments, onClose, onSaved }: Docto
             and pick this doctor.
           </Alert>
         )}
-        {failure && (
-          <Alert kind="error" title="Could not save the doctor">
-            {failure.message}
-          </Alert>
-        )}
+        {failure && <Alert kind="error">{failure.message}</Alert>}
         <TextField
           label="Doctor name"
           name="name"

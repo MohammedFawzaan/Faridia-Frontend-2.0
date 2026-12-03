@@ -1,4 +1,5 @@
 import {
+  BedDouble,
   CircleCheck,
   ClipboardPlus,
   Clock,
@@ -8,10 +9,9 @@ import {
   RotateCcw,
   Search,
   Users,
-  type LucideIcon,
 } from 'lucide-react'
 import { useCallback, useMemo, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { QueueStatusBadge } from '@/components/opd/QueueStatusBadge'
 import { PatientAvatar } from '@/components/patients/PatientAvatar'
 import { Button } from '@/components/ui/Button'
@@ -21,6 +21,7 @@ import { DataTable, type Column } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Pagination } from '@/components/ui/Pagination'
 import { SelectField } from '@/components/ui/SelectField'
+import { StatTile } from '@/components/ui/StatTile'
 import { TextField } from '@/components/ui/TextField'
 import { useDebounce } from '@/hooks/useDebounce'
 import { usePagedQuery } from '@/hooks/usePagedQuery'
@@ -34,7 +35,7 @@ import { toast } from '@/stores/toastStore'
 import type { QueueEntry, QueueListQuery, QueueStatus, QueueSummaryQuery } from '@/types/opd'
 import { formatTime, todayKey } from '@/utils/date'
 import { formatAge, GENDER_LABELS } from '@/utils/patient'
-import { CONSULT_ROLES, OPD_DESK_ROLES, PATIENT_ROLES, QUEUE_STATUS_ROLES } from '@/utils/roles'
+import { ADMISSION_ROLES, CONSULT_ROLES, OPD_DESK_ROLES, PATIENT_ROLES, QUEUE_STATUS_ROLES } from '@/utils/roles'
 
 const PAGE_SIZE = 20
 const STATUS_FILTER = [
@@ -42,34 +43,15 @@ const STATUS_FILTER = [
   { value: 'done', label: 'Done' },
 ]
 
-interface StatTileProps {
-  label: string
-  value: number | null
-  icon: LucideIcon
-  tone: string
-}
-
-function StatTile({ label, value, icon: Icon, tone }: StatTileProps) {
-  return (
-    <div className="flex items-center gap-3 sm:rounded-box sm:border sm:border-base-300 sm:bg-base-100 sm:p-4 sm:shadow-sm">
-      <span className={`grid size-11 shrink-0 place-items-center rounded-full ${tone}`}>
-        <Icon className="size-5" aria-hidden="true" />
-      </span>
-      <div>
-        <p className="font-heading text-2xl font-semibold leading-none text-secondary">{value ?? '—'}</p>
-        <p className="mt-1 text-sm font-semibold">{label}</p>
-      </div>
-    </div>
-  )
-}
-
 export default function QueuePage() {
+  const navigate = useNavigate()
   const role = useAuthStore((state) => state.user?.role)
   const isDoctor = role === 'doctor'
   const canChangeStatus = role ? QUEUE_STATUS_ROLES.includes(role) : false
   const canOpenPatient = role ? PATIENT_ROLES.includes(role) : false
   const isDeskRole = role ? OPD_DESK_ROLES.includes(role) : false
   const isConsultRole = role ? CONSULT_ROLES.includes(role) : false
+  const canAdmit = role ? ADMISSION_ROLES.includes(role) : false
 
   const [date, setDate] = useState(todayKey)
   const [doctorId, setDoctorId] = useState('')
@@ -150,13 +132,7 @@ export default function QueuePage() {
           </span>
           <PatientAvatar patient={entry.patient} size="sm" className="hidden sm:inline-flex" />
           <div className="min-w-0">
-            {canOpenPatient ? (
-              <Link to={`/patients/${entry.patient.patientId}`} className="link-hover font-semibold text-secondary">
-                {entry.patient.name}
-              </Link>
-            ) : (
-              <p className="font-semibold text-secondary">{entry.patient.name}</p>
-            )}
+            <p className="font-semibold text-secondary">{entry.patient.name}</p>
             <p className="text-sm">
               {entry.patient.patientId} · {formatAge(entry.patient)} · {GENDER_LABELS[entry.patient.gender]}
             </p>
@@ -193,7 +169,12 @@ export default function QueuePage() {
     {
       key: 'status',
       header: 'Status',
-      render: (entry) => <QueueStatusBadge status={entry.status} />,
+      render: (entry) => (
+        <div className="flex flex-col items-start gap-1">
+          <QueueStatusBadge status={entry.status} />
+          {entry.admissionId && <span className="badge badge-success font-semibold">Admitted</span>}
+        </div>
+      ),
     },
     ...(canChangeStatus
       ? [
@@ -228,6 +209,16 @@ export default function QueuePage() {
                     )}
                     <span className="hidden lg:inline">{entry.status === 'waiting' ? 'Mark done' : 'Reopen'}</span>
                   </Button>
+                )}
+                {canAdmit && !entry.admissionId && (
+                  <Link
+                    to={`/queue/${entry.id}/admit`}
+                    className="btn btn-outline btn-primary btn-sm"
+                    aria-label={`Admit to IPD: ${entry.patient.name}`}
+                  >
+                    <BedDouble className="size-4" aria-hidden="true" />
+                    <span className="hidden lg:inline">Admit</span>
+                  </Link>
                 )}
                 {isDeskRole && entry.bill && (
                   <Link
@@ -363,6 +354,7 @@ export default function QueuePage() {
         columns={columns}
         rows={queue.items}
         rowKey={(entry) => entry.id}
+        onRowClick={canOpenPatient ? (entry) => navigate(`/patients/${entry.patient.patientId}`) : undefined}
         status={queue.status}
         errorMessage={queue.error?.message}
         onRetry={refresh}

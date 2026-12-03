@@ -66,6 +66,7 @@ export interface QueueEntry {
   department: { id: number; name: string }
   bill: BillSummary | null
   prescriptionId: number | null
+  admissionId: number | null
 }
 
 export interface QueueSummary {

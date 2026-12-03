@@ -229,11 +229,7 @@ export function NewVisitModal({ patient, onClose, onCreated }: NewVisitModalProp
               {queuedText}. You will be asked to confirm before a second visit is registered.
             </Alert>
           )}
-          {failure && (
-            <Alert kind="error" title="Could not register the visit">
-              {failure.message}
-            </Alert>
-          )}
+          {failure && <Alert kind="error">{failure.message}</Alert>}
           <SelectField
             label="Department"
             name="departmentId"

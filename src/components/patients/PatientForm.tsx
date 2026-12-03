@@ -95,11 +95,7 @@ export function PatientForm({ patient, initialMobile = '', onSaved, onCancel }: 
 
   return (
     <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-      {failure && (
-        <Alert kind="error" title="Could not save the patient">
-          {failure.message}
-        </Alert>
-      )}
+      {failure && <Alert kind="error">{failure.message}</Alert>}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <TextField
           label="Full name"

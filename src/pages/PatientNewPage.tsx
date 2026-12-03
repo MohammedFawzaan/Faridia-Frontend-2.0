@@ -86,11 +86,7 @@ export default function PatientNewPage() {
       {!online && (
         <p className="text-sm font-medium text-error">You are offline. Connect to the internet to check the number.</p>
       )}
-      {failure && (
-        <Alert kind="error" title="Could not check the number">
-          {failure}
-        </Alert>
-      )}
+      {failure && <Alert kind="error">{failure}</Alert>}
 
       {matches && matches.length > 0 && (
         <section className="flex flex-col gap-3">

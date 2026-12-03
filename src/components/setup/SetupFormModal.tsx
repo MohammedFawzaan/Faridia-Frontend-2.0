@@ -89,11 +89,7 @@ export function SetupFormModal<T>({
   return (
     <Modal title={title} onClose={onClose} busy={pending}>
       <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
-        {failure && (
-          <Alert kind="error" title={`Could not save the ${noun}`}>
-            {failure.message}
-          </Alert>
-        )}
+        {failure && <Alert kind="error">{failure.message}</Alert>}
         {fields.map((field, index) => {
           const disabled = pending || (editing && field.lockOnEdit === true)
           if (field.type === 'select') {

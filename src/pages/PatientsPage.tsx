@@ -1,6 +1,6 @@
-import { Eye, Pencil, Search, Stethoscope, UserPlus, UsersRound } from 'lucide-react'
+import { Pencil, Search, Stethoscope, UserPlus, UsersRound } from 'lucide-react'
 import { useMemo, useState, type ChangeEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { NewVisitModal } from '@/components/opd/NewVisitModal'
 import { PatientAvatar } from '@/components/patients/PatientAvatar'
 import { QueuedBadge } from '@/components/patients/QueuedBadge'
@@ -25,6 +25,7 @@ const TYPE_FILTER = [
 ]
 
 export default function PatientsPage() {
+  const navigate = useNavigate()
   const [searchText, setSearchText] = useState('')
   const [gender, setGender] = useState<Gender | ''>('')
   const [type, setType] = useState<'free' | 'paid' | ''>('')
@@ -126,14 +127,6 @@ export default function PatientsPage() {
             <span className="hidden lg:inline">New visit</span>
           </button>
           <Link
-            to={`/patients/${patient.patientId}`}
-            className="btn btn-outline btn-primary btn-sm"
-            aria-label={`View ${patient.name}`}
-          >
-            <Eye className="size-4" aria-hidden="true" />
-            <span className="hidden lg:inline">View</span>
-          </Link>
-          <Link
             to={`/patients/${patient.patientId}/edit`}
             className="btn btn-outline btn-primary btn-sm"
             aria-label={`Edit ${patient.name}`}
@@ -197,6 +190,7 @@ export default function PatientsPage() {
         columns={columns}
         rows={items}
         rowKey={(patient) => patient.patientId}
+        onRowClick={(patient) => navigate(`/patients/${patient.patientId}`)}
         status={status}
         errorMessage={error?.message}
         onRetry={reload}

@@ -67,11 +67,7 @@ export default function ChangePasswordPage() {
             Set a new password to continue. If this is your first sign-in, your current password is your mobile number.
           </Alert>
         )}
-        {failure && (
-          <Alert kind="error" title="Could not change the password">
-            {failure.message}
-          </Alert>
-        )}
+        {failure && <Alert kind="error">{failure.message}</Alert>}
         <PasswordField
           label="Current password"
           name="currentPassword"
