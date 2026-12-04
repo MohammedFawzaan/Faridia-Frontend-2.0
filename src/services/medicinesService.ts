@@ -10,4 +10,7 @@ export const medicinesService = {
     responseData<MedicineAdmin>(await axiosInstance.post('/medicines', payload)),
   update: async (id: number, payload: Partial<MedicinePayload>) =>
     responseData<MedicineAdmin>(await axiosInstance.patch(`/medicines/${id}`, payload)),
+  remove: async (id: number) => {
+    await axiosInstance.delete(`/medicines/${id}`)
+  },
 }

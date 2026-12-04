@@ -198,7 +198,7 @@ export function WardsBedsPanel() {
           schema={wardSchema}
           initialValues={{ name: wardDialog.type === 'edit' ? wardDialog.ward.name : '' }}
           editing={wardDialog.type === 'edit'}
-          initialActive={wardDialog.type === 'edit' ? wardDialog.ward.isActive : true}
+          initialActive={wardDialog.type === 'edit' ? (wardDialog.ward.isActive ?? true) : true}
           activeLabel="Active (a ward can be switched off only when all its beds are off)"
           onSave={(values, isActive) => {
             const name = String(values.name)

@@ -31,7 +31,7 @@ interface SetupFormModalProps<T> {
   initialValues: SetupValues
   editing: boolean
   initialActive: boolean
-  activeLabel: string
+  activeLabel?: string
   onSave: (values: SetupValues, isActive: boolean) => Promise<T>
   onSaved: (saved: T) => void
   onClose: () => void
@@ -141,7 +141,7 @@ export function SetupFormModal<T>({
             />
           )
         })}
-        {editing && (
+        {editing && activeLabel && (
           <CheckboxField
             label={activeLabel}
             checked={isActive}

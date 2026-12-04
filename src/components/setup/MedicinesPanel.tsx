@@ -21,11 +21,10 @@ const FORM: SetupFormConfig<MedicineAdmin> = {
     { name: 'isFree', label: 'Free medicine (given to the patient without charge)', type: 'checkbox' },
   ],
   schema: medicineSchema,
-  activeLabel: 'Active (inactive medicines no longer appear in the pickers)',
   initialValues: (row) => ({ name: row?.name ?? '', isFree: row?.isFree ?? false }),
-  save: (values, isActive, row) => {
+  save: (values, _isActive, row) => {
     const payload = { name: String(values.name), isFree: values.isFree === true }
-    return row ? medicinesService.update(row.id, { ...payload, isActive }) : medicinesService.create(payload)
+    return row ? medicinesService.update(row.id, payload) : medicinesService.create(payload)
   },
 }
 
@@ -59,6 +58,7 @@ export function MedicinesPanel() {
       rowLabel={(row) => row.name}
       form={FORM}
       filters={FILTERS}
+      remove={(row) => medicinesService.remove(row.id)}
     />
   )
 }

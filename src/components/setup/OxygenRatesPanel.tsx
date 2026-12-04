@@ -16,11 +16,10 @@ const FORM: SetupFormConfig<OxygenRate> = {
     { name: 'price', label: 'Price (₹)', type: 'number' },
   ],
   schema: oxygenRateSchema,
-  activeLabel: 'Active (inactive rates cannot be added to patients)',
   initialValues: (row) => ({ label: row?.label ?? '', price: row ? String(Number(row.price)) : '' }),
-  save: (values, isActive, row) => {
+  save: (values, _isActive, row) => {
     const payload = { label: String(values.label), price: Number(values.price) }
-    return row ? oxygenRatesService.update(row.id, { ...payload, isActive }) : oxygenRatesService.create(payload)
+    return row ? oxygenRatesService.update(row.id, payload) : oxygenRatesService.create(payload)
   },
 }
 
@@ -45,6 +44,7 @@ export function OxygenRatesPanel() {
       defaultSort="label"
       rowLabel={(row) => row.label}
       form={FORM}
+      remove={(row) => oxygenRatesService.remove(row.id)}
     />
   )
 }

@@ -6,11 +6,10 @@ import { SetupList, type SetupFormConfig } from './SetupList'
 const FORM: SetupFormConfig<SymptomAdmin> = {
   fields: [{ name: 'name', label: 'Symptom', maxLength: 255 }],
   schema: symptomSchema,
-  activeLabel: 'Active (inactive symptoms no longer appear in the pickers)',
   initialValues: (row) => ({ name: row?.name ?? '' }),
-  save: (values, isActive, row) => {
+  save: (values, _isActive, row) => {
     const payload = { name: String(values.name) }
-    return row ? symptomsService.update(row.id, { ...payload, isActive }) : symptomsService.create(payload)
+    return row ? symptomsService.update(row.id, payload) : symptomsService.create(payload)
   },
 }
 
@@ -34,6 +33,7 @@ export function SymptomsPanel() {
       defaultSort="name"
       rowLabel={(row) => row.name}
       form={FORM}
+      remove={(row) => symptomsService.remove(row.id)}
     />
   )
 }

@@ -91,6 +91,12 @@
   color: #14395c;
 }
 
+.alert-error {
+  background-color: #fbe6e4;
+  border-color: #eeaaa5;
+  color: #7a1a15;
+}
+
 .alert-success {
   background-color: #e1f5eb;
   border-color: #a4dcbf;

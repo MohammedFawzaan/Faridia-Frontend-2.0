@@ -55,19 +55,18 @@ export function ChargeItemsPanel() {
         { name: 'amount', label: 'Amount (₹)', type: 'number' },
       ],
       schema: chargeItemSchema,
-      activeLabel: 'Active (inactive items cannot be added as charges)',
       initialValues: (row) => ({
         categoryId: row ? String(row.categoryId) : '',
         name: row?.name ?? '',
         amount: row ? String(Number(row.amount)) : '',
       }),
-      save: (values, isActive, row) => {
+      save: (values, _isActive, row) => {
         const payload = {
           categoryId: Number(values.categoryId),
           name: String(values.name),
           amount: Number(values.amount),
         }
-        return row ? chargeItemsService.update(row.id, { ...payload, isActive }) : chargeItemsService.create(payload)
+        return row ? chargeItemsService.update(row.id, payload) : chargeItemsService.create(payload)
       },
     }),
     [categoryOptions],
@@ -93,6 +92,7 @@ export function ChargeItemsPanel() {
       rowLabel={(row) => row.name}
       form={form}
       filters={filters}
+      remove={(row) => chargeItemsService.remove(row.id)}
       addDisabled={categories.status !== 'success'}
     />
   )

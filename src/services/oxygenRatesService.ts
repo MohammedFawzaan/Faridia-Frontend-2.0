@@ -9,4 +9,7 @@ export const oxygenRatesService = {
     responseData<OxygenRate>(await axiosInstance.post('/oxygen-rates', payload)),
   update: async (id: number, payload: Partial<OxygenRatePayload>) =>
     responseData<OxygenRate>(await axiosInstance.patch(`/oxygen-rates/${id}`, payload)),
+  remove: async (id: number) => {
+    await axiosInstance.delete(`/oxygen-rates/${id}`)
+  },
 }

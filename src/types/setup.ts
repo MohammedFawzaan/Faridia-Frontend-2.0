@@ -12,7 +12,7 @@ export interface SetupQuery {
 
 export interface SetupRow {
   id: number
-  isActive: boolean
+  isActive?: boolean
 }
 
 export type SetupValues = Record<string, string | boolean>
@@ -107,7 +107,6 @@ export interface ChargeItemPayload {
   categoryId: number
   name: string
   amount: number
-  isActive?: boolean
 }
 
 export interface NamePayload {

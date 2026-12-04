@@ -10,4 +10,7 @@ export const chargeItemsService = {
     responseData<ChargeItem>(await axiosInstance.post('/charge-items', payload)),
   update: async (id: number, payload: Partial<ChargeItemPayload>) =>
     responseData<ChargeItem>(await axiosInstance.patch(`/charge-items/${id}`, payload)),
+  remove: async (id: number) => {
+    await axiosInstance.delete(`/charge-items/${id}`)
+  },
 }

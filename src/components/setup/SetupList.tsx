@@ -1,8 +1,9 @@
-import { Pencil, Plus, Search } from 'lucide-react'
+import { Pencil, Plus, Search, Trash2 } from 'lucide-react'
 import { useMemo, useState, type ChangeEvent } from 'react'
 import type { ZodType } from 'zod'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { DataTable, type Column } from '@/components/ui/DataTable'
 import { Pagination } from '@/components/ui/Pagination'
 import { SelectField, type SelectOption } from '@/components/ui/SelectField'
@@ -26,7 +27,7 @@ export interface SetupFormConfig<T> {
   schema: ZodType<SetupValues>
   initialValues: (row?: T) => SetupValues
   save: (values: SetupValues, isActive: boolean, row?: T) => Promise<T>
-  activeLabel: string
+  activeLabel?: string
 }
 
 interface SetupListProps<T extends SetupRow> {
@@ -38,6 +39,7 @@ interface SetupListProps<T extends SetupRow> {
   defaultSort: string
   rowLabel: (row: T) => string
   form: SetupFormConfig<T>
+  remove?: (row: T) => Promise<void>
   filters?: SetupFilter[]
   addDisabled?: boolean
   onChanged?: () => void
@@ -60,6 +62,7 @@ export function SetupList<T extends SetupRow>({
   defaultSort,
   rowLabel,
   form,
+  remove,
   filters = [],
   addDisabled = false,
   onChanged,
@@ -71,6 +74,7 @@ export function SetupList<T extends SetupRow>({
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc')
   const [page, setPage] = useState(1)
   const [dialog, setDialog] = useState<Dialog<T>>(null)
+  const [removing, setRemoving] = useState<T | null>(null)
 
   const search = useDebounce(searchText.trim(), 500)
   const query = useMemo<SetupQuery>(() => {
@@ -117,28 +121,45 @@ export function SetupList<T extends SetupRow>({
 
   const allColumns: Column<T>[] = [
     ...columns,
-    {
-      key: 'status',
-      header: 'Status',
-      render: (row) => (
-        <span className={`badge font-semibold ${row.isActive ? 'badge-success' : 'badge-error'}`}>
-          {row.isActive ? 'Active' : 'Inactive'}
-        </span>
-      ),
-    },
+    ...(remove
+      ? []
+      : [
+          {
+            key: 'status',
+            header: 'Status',
+            render: (row: T) => (
+              <span className={`badge font-semibold ${row.isActive ? 'badge-success' : 'badge-error'}`}>
+                {row.isActive ? 'Active' : 'Inactive'}
+              </span>
+            ),
+          },
+        ]),
     {
       key: 'actions',
       header: 'Actions',
       render: (row) => (
-        <Button
-          variant="outline"
-          className="btn-sm"
-          onClick={() => setDialog({ type: 'edit', row })}
-          aria-label={`Edit ${rowLabel(row)}`}
-        >
-          <Pencil className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">Edit</span>
-        </Button>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            className="btn-sm"
+            onClick={() => setDialog({ type: 'edit', row })}
+            aria-label={`Edit ${rowLabel(row)}`}
+          >
+            <Pencil className="size-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Edit</span>
+          </Button>
+          {remove && (
+            <Button
+              variant="outline"
+              className="btn-sm"
+              onClick={() => setRemoving(row)}
+              aria-label={`Delete ${rowLabel(row)}`}
+            >
+              <Trash2 className="size-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Delete</span>
+            </Button>
+          )}
+        </div>
       ),
     },
   ]
@@ -179,13 +200,15 @@ export function SetupList<T extends SetupRow>({
               onChange={handleFilter(filter.name)}
             />
           ))}
-          <SelectField
-            label="Status"
-            placeholder="All"
-            options={STATUS_FILTER}
-            value={status}
-            onChange={handleStatus}
-          />
+          {!remove && (
+            <SelectField
+              label="Status"
+              placeholder="All"
+              options={STATUS_FILTER}
+              value={status}
+              onChange={handleStatus}
+            />
+          )}
         </div>
       </Card>
 
@@ -217,11 +240,26 @@ export function SetupList<T extends SetupRow>({
           schema={form.schema}
           initialValues={form.initialValues(dialog.type === 'edit' ? dialog.row : undefined)}
           editing={dialog.type === 'edit'}
-          initialActive={dialog.type === 'edit' ? dialog.row.isActive : true}
+          initialActive={dialog.type === 'edit' ? (dialog.row.isActive ?? true) : true}
           activeLabel={form.activeLabel}
           onSave={(values, isActive) => form.save(values, isActive, dialog.type === 'edit' ? dialog.row : undefined)}
           onSaved={() => finish(dialog.type === 'edit' ? `The ${noun} was updated` : `The ${noun} was added`)}
           onClose={() => setDialog(null)}
+        />
+      )}
+      {removing && remove && (
+        <ConfirmDialog
+          title={`Delete this ${noun}?`}
+          message={`${rowLabel(removing)} will be removed for good.`}
+          confirmLabel="Delete"
+          pendingLabel="Deleting…"
+          tone="error"
+          onConfirm={async () => {
+            await remove(removing)
+            setRemoving(null)
+            finish(`The ${noun} was deleted`)
+          }}
+          onClose={() => setRemoving(null)}
         />
       )}
     </section>
