@@ -14,7 +14,7 @@ const BILLING_UNITS = [
 
 const VISIBILITY = [
   { value: 'all', label: 'Everyone' },
-  { value: 'reception', label: 'Reception' },
+  { value: 'receptionist', label: 'Receptionist' },
   { value: 'nurse', label: 'Nurse' },
 ]
 

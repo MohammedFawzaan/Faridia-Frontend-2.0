@@ -1,67 +1,55 @@
 import type { UserRole } from '@/types/auth'
 
 export const ROLE_LABELS: Record<UserRole, string> = {
-  Admin: 'Admin',
-  'Admin-user': 'Admin user',
+  admin: 'Admin',
   superadmin: 'Super admin',
-  it: 'IT',
-  reception: 'Reception',
+  receptionist: 'Receptionist',
   doctor: 'Doctor',
   nurse: 'Nurse',
-  rmo: 'RMO',
   accounts: 'Accounts',
   cashier: 'Cashier',
-  medicine: 'Pharmacy',
+  pharmacist: 'Pharmacist',
   dietician: 'Dietician',
   'all-doctor': 'All doctors',
   lab: 'Lab',
   labadmin: 'Lab admin',
   labray: 'Lab (X-ray)',
+  'lab-receptionist': 'Lab receptionist',
   screening: 'Screening',
 }
 
-export const MANAGE_USERS_ROLES: UserRole[] = ['Admin', 'superadmin', 'it']
+export const MANAGE_USERS_ROLES: UserRole[] = ['admin', 'superadmin']
 export const SETUP_ROLES: UserRole[] = MANAGE_USERS_ROLES
-export const PATIENT_ROLES: UserRole[] = ['reception', 'Admin', 'superadmin']
+export const PATIENT_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
 export const OPD_DESK_ROLES: UserRole[] = PATIENT_ROLES
-export const ADMISSION_ROLES: UserRole[] = ['reception', 'rmo', 'Admin', 'superadmin']
+export const ADMISSION_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
 export const IPD_VIEW_ROLES: UserRole[] = [
-  'reception',
-  'rmo',
+  'receptionist',
   'nurse',
   'doctor',
   'all-doctor',
-  'medicine',
+  'pharmacist',
   'dietician',
   'accounts',
   'cashier',
-  'Admin',
-  'Admin-user',
+  'admin',
   'superadmin',
 ]
-export const DIAGNOSIS_ROLES: UserRole[] = ['reception', 'rmo', 'Admin', 'superadmin']
-export const TRANSFER_ROLES: UserRole[] = ['reception', 'Admin', 'superadmin']
-export const DISCHARGE_REQUEST_ROLES: UserRole[] = ['nurse', 'rmo', 'Admin', 'superadmin']
-export const DISCHARGE_ROLES: UserRole[] = ['reception', 'rmo', 'Admin', 'superadmin']
-export const CHARGE_ROLES: UserRole[] = ['reception', 'nurse', 'rmo', 'Admin', 'superadmin']
-export const PHARMACY_CHARGE_ROLES: UserRole[] = ['medicine', 'reception', 'Admin', 'superadmin']
-export const CHARGE_CANCEL_ROLES: UserRole[] = ['reception', 'rmo', 'accounts', 'Admin', 'superadmin']
-export const PAYMENT_ROLES: UserRole[] = ['reception', 'rmo', 'Admin', 'superadmin']
-export const DISCOUNT_ROLES: UserRole[] = ['reception', 'rmo', 'accounts', 'Admin-user', 'Admin', 'superadmin']
-export const ACTIVITY_ROLES: UserRole[] = ['nurse', 'Admin', 'superadmin']
-export const DOCTOR_NOTE_ROLES: UserRole[] = ['doctor', 'all-doctor', 'Admin', 'superadmin']
-export const RECORD_NOTE_ROLES: UserRole[] = [
-  'reception',
-  'rmo',
-  'nurse',
-  'doctor',
-  'all-doctor',
-  'Admin',
-  'superadmin',
-]
-export const MEDICINE_ASSIGN_ROLES: UserRole[] = ['nurse', 'Admin', 'superadmin']
-export const MEDICINE_DISPATCH_ROLES: UserRole[] = ['medicine', 'nurse', 'Admin', 'superadmin']
-export const DIET_ROLES: UserRole[] = ['dietician', 'Admin', 'superadmin']
+export const DIAGNOSIS_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
+export const TRANSFER_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
+export const DISCHARGE_REQUEST_ROLES: UserRole[] = ['nurse', 'admin', 'superadmin']
+export const DISCHARGE_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
+export const CHARGE_ROLES: UserRole[] = ['receptionist', 'nurse', 'admin', 'superadmin']
+export const PHARMACY_CHARGE_ROLES: UserRole[] = ['pharmacist', 'receptionist', 'admin', 'superadmin']
+export const CHARGE_CANCEL_ROLES: UserRole[] = ['receptionist', 'accounts', 'admin', 'superadmin']
+export const PAYMENT_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
+export const DISCOUNT_ROLES: UserRole[] = ['receptionist', 'accounts', 'admin', 'superadmin']
+export const ACTIVITY_ROLES: UserRole[] = ['nurse', 'admin', 'superadmin']
+export const DOCTOR_NOTE_ROLES: UserRole[] = ['doctor', 'all-doctor', 'admin', 'superadmin']
+export const RECORD_NOTE_ROLES: UserRole[] = ['receptionist', 'nurse', 'doctor', 'all-doctor', 'admin', 'superadmin']
+export const MEDICINE_ASSIGN_ROLES: UserRole[] = ['nurse', 'admin', 'superadmin']
+export const MEDICINE_DISPATCH_ROLES: UserRole[] = ['pharmacist', 'nurse', 'admin', 'superadmin']
+export const DIET_ROLES: UserRole[] = ['dietician', 'admin', 'superadmin']
 export const CONSULT_ROLES: UserRole[] = ['doctor', 'all-doctor']
 export const QUEUE_READ_ROLES: UserRole[] = [...OPD_DESK_ROLES, ...CONSULT_ROLES, 'screening']
 export const QUEUE_STATUS_ROLES: UserRole[] = [...OPD_DESK_ROLES, ...CONSULT_ROLES]

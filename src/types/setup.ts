@@ -32,7 +32,7 @@ export interface Bed extends SetupRow {
 }
 
 export type BillingUnit = 'per kind' | 'per day' | 'per hour' | 'per visit' | 'unit'
-export type ProcedureVisibility = 'all' | 'reception' | 'nurse'
+export type ProcedureVisibility = 'all' | 'receptionist' | 'nurse'
 
 export interface Procedure extends SetupRow {
   name: string

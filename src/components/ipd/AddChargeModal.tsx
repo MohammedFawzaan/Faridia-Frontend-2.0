@@ -46,9 +46,9 @@ interface Lookups {
 
 const canSeeProcedure = (procedure: Procedure, role: UserRole) =>
   procedure.visibleTo === 'all' ||
-  (role === 'reception' && procedure.visibleTo === 'reception') ||
+  (role === 'receptionist' && procedure.visibleTo === 'receptionist') ||
   (role === 'nurse' && procedure.visibleTo === 'nurse') ||
-  (role !== 'reception' && role !== 'nurse')
+  (role !== 'receptionist' && role !== 'nurse')
 
 function AddChargeForm({
   admission,
