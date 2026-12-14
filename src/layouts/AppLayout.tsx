@@ -28,7 +28,7 @@ export function AppLayout() {
       />
 
       <div className="drawer-content flex min-h-screen flex-col">
-        <header className="navbar sticky top-0 z-30 min-h-14 gap-2 border-b border-base-300 bg-base-100 px-3 lg:hidden">
+        <header className="navbar print:hidden sticky top-0 z-30 min-h-14 gap-2 border-b border-base-300 bg-base-100 px-3 lg:hidden">
           <label htmlFor="app-drawer" className="btn btn-ghost btn-square btn-sm" aria-label="Open menu">
             <Menu className="size-5" aria-hidden="true" />
           </label>
@@ -37,12 +37,12 @@ export function AppLayout() {
             <span className="font-heading text-lg font-semibold text-primary">Faridia Hospital</span>
           </Link>
         </header>
-        <main className="flex-1 px-3 py-4 sm:px-5 sm:py-6">
+        <main className="flex-1 px-3 py-4 print:p-0 sm:px-5 sm:py-6">
           <Outlet />
         </main>
       </div>
 
-      <div className="drawer-side z-40">
+      <div className="drawer-side z-40 print:hidden">
         <label htmlFor="app-drawer" aria-label="Close menu" className="drawer-overlay" />
         <aside className="flex min-h-full w-64 flex-col bg-secondary text-secondary-content">
           <Link to="/" onClick={closeMenu} className="flex items-center gap-3 px-4 py-5">

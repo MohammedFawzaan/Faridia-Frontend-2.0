@@ -8,16 +8,22 @@ import { RootLayout } from '@/layouts/RootLayout'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import { PublicOnly, RequireAuth, RequirePasswordSet, RequireRole } from '@/routes/guards'
 import {
+  ACCOUNTS_ROLES,
   ADMISSION_ROLES,
   CONSULT_ROLES,
   DIET_ROLES,
   IPD_VIEW_ROLES,
   MANAGE_USERS_ROLES,
   OPD_DESK_ROLES,
+  OPD_DISPENSE_ROLES,
+  OWN_COLLECTION_ROLES,
   PATIENT_ROLES,
   PRESCRIPTION_READ_ROLES,
   QUEUE_READ_ROLES,
+  REPORT_ROLES,
+  SCREENING_ROLES,
   SETUP_ROLES,
+  STOCK_ROLES,
 } from '@/utils/roles'
 
 const LoginPage = lazy(() => import('@/pages/LoginPage'))
@@ -32,6 +38,19 @@ const PatientNewPage = lazy(() => import('@/pages/PatientNewPage'))
 const PatientEditPage = lazy(() => import('@/pages/PatientEditPage'))
 const DoctorsPage = lazy(() => import('@/pages/DoctorsPage'))
 const SetupPage = lazy(() => import('@/pages/SetupPage'))
+const EmergencyListPage = lazy(() => import('@/pages/EmergencyListPage'))
+const EmergencyViewPage = lazy(() => import('@/pages/EmergencyViewPage'))
+const AccountsPage = lazy(() => import('@/pages/AccountsPage'))
+const CollectionReportPage = lazy(() => import('@/pages/CollectionReportPage'))
+const CollectionDetailsPage = lazy(() => import('@/pages/CollectionDetailsPage'))
+const ScreeningListPage = lazy(() => import('@/pages/ScreeningListPage'))
+const ScreeningVisitPage = lazy(() => import('@/pages/ScreeningVisitPage'))
+const MizajPrintPage = lazy(() => import('@/pages/MizajPrintPage'))
+const ReportsPage = lazy(() => import('@/pages/ReportsPage'))
+const ReportPage = lazy(() => import('@/pages/ReportPage'))
+const OpdPharmacyPage = lazy(() => import('@/pages/OpdPharmacyPage'))
+const OpdDispensePage = lazy(() => import('@/pages/OpdDispensePage'))
+const StockPage = lazy(() => import('@/pages/StockPage'))
 const QueuePage = lazy(() => import('@/pages/QueuePage'))
 const ConsultationPage = lazy(() => import('@/pages/ConsultationPage'))
 const AdmissionNewPage = lazy(() => import('@/pages/AdmissionNewPage'))
@@ -86,23 +105,65 @@ const router = createBrowserRouter([
                     children: [{ path: '/queue', element: <QueuePage /> }],
                   },
                   {
+                    element: <RequireRole roles={SCREENING_ROLES} />,
+                    children: [
+                      { path: '/screening', element: <ScreeningListPage /> },
+                      { path: '/screening/:queueId', element: <ScreeningVisitPage /> },
+                    ],
+                  },
+                  {
                     element: <RequireRole roles={CONSULT_ROLES} />,
                     children: [{ path: '/queue/:queueId/consult', element: <ConsultationPage /> }],
                   },
                   {
                     element: <RequireRole roles={ADMISSION_ROLES} />,
-                    children: [{ path: '/queue/:queueId/admit', element: <AdmissionNewPage /> }],
+                    children: [
+                      { path: '/queue/:queueId/admit', element: <AdmissionNewPage /> },
+                      { path: '/emergency/:emergencyId/admit', element: <AdmissionNewPage /> },
+                    ],
                   },
                   {
                     element: <RequireRole roles={IPD_VIEW_ROLES} />,
                     children: [
                       { path: '/ipd', element: <IpdListPage /> },
                       { path: '/admissions/:admissionId', element: <AdmissionViewPage /> },
+                      { path: '/emergency', element: <EmergencyListPage /> },
+                      { path: '/emergency/:emergencyId', element: <EmergencyViewPage /> },
                     ],
                   },
                   {
                     element: <RequireRole roles={DIET_ROLES} />,
                     children: [{ path: '/diet', element: <DietPage /> }],
+                  },
+                  {
+                    element: <RequireRole roles={OPD_DISPENSE_ROLES} />,
+                    children: [
+                      { path: '/opd-pharmacy', element: <OpdPharmacyPage /> },
+                      { path: '/opd-pharmacy/:prescriptionId', element: <OpdDispensePage /> },
+                    ],
+                  },
+                  {
+                    element: <RequireRole roles={STOCK_ROLES} />,
+                    children: [{ path: '/stock', element: <StockPage /> }],
+                  },
+                  {
+                    element: <RequireRole roles={ACCOUNTS_ROLES} />,
+                    children: [
+                      { path: '/accounts', element: <AccountsPage /> },
+                      { path: '/accounts/report', element: <CollectionReportPage /> },
+                      { path: '/accounts/staff/:auth', element: <CollectionDetailsPage /> },
+                    ],
+                  },
+                  {
+                    element: <RequireRole roles={REPORT_ROLES} />,
+                    children: [
+                      { path: '/reports', element: <ReportsPage /> },
+                      { path: '/reports/:report', element: <ReportPage /> },
+                    ],
+                  },
+                  {
+                    element: <RequireRole roles={OWN_COLLECTION_ROLES} />,
+                    children: [{ path: '/my-collection', element: <CollectionDetailsPage /> }],
                   },
                   {
                     element: <RequireRole roles={PATIENT_ROLES} />,
@@ -126,9 +187,14 @@ const router = createBrowserRouter([
                     element: <RequireRole roles={IPD_VIEW_ROLES} />,
                     children: [
                       { path: '/admissions/:admissionId/bill/print', element: <IpdBillPrintPage /> },
+                      { path: '/emergency/:emergencyId/bill/print', element: <IpdBillPrintPage /> },
                       { path: '/admissions/:admissionId/discharge-slip', element: <DischargeSlipPage /> },
                       { path: '/ipd-bills/:billId/print', element: <IpdReceiptPrintPage /> },
                     ],
+                  },
+                  {
+                    element: <RequireRole roles={QUEUE_READ_ROLES} />,
+                    children: [{ path: '/queue/:queueId/mizaj/print', element: <MizajPrintPage /> }],
                   },
                   {
                     element: <RequireRole roles={PRESCRIPTION_READ_ROLES} />,

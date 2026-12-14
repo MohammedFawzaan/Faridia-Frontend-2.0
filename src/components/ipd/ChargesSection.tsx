@@ -7,7 +7,7 @@ import { Section } from '@/components/ui/Section'
 import { useResource } from '@/hooks/useResource'
 import { chargesService } from '@/services/chargesService'
 import { toast } from '@/stores/toastStore'
-import type { Admission } from '@/types/admission'
+import type { BillOwner } from '@/types/billOwner'
 import type { UserRole } from '@/types/auth'
 import type { Charge } from '@/types/ipd'
 import { formatShortDate } from '@/utils/date'
@@ -16,12 +16,12 @@ import { CHARGE_CANCEL_ROLES, CHARGE_ROLES, PHARMACY_CHARGE_ROLES } from '@/util
 import { AddChargeModal } from './AddChargeModal'
 
 interface ChargesSectionProps {
-  admission: Admission
+  owner: BillOwner
   role: UserRole
 }
 
-export function ChargesSection({ admission, role }: ChargesSectionProps) {
-  const charges = useResource(chargesService.list, admission.id)
+export function ChargesSection({ owner, role }: ChargesSectionProps) {
+  const charges = useResource(chargesService.list, owner.basePath)
   const [adding, setAdding] = useState(false)
   const [cancelling, setCancelling] = useState<Charge | null>(null)
   const canAdd = CHARGE_ROLES.includes(role) || PHARMACY_CHARGE_ROLES.includes(role)
@@ -101,7 +101,7 @@ export function ChargesSection({ admission, role }: ChargesSectionProps) {
       />
       {adding && (
         <AddChargeModal
-          admission={admission}
+          owner={owner}
           role={role}
           onClose={() => setAdding(false)}
           onSaved={() => {
@@ -119,7 +119,7 @@ export function ChargesSection({ admission, role }: ChargesSectionProps) {
           pendingLabel="Cancelling…"
           tone="error"
           onConfirm={async () => {
-            await chargesService.cancel(admission.id, cancelling.id)
+            await chargesService.cancel(owner.basePath, cancelling.id)
             setCancelling(null)
             toast.success('The charge was cancelled')
             charges.reload()

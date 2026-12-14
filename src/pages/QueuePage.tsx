@@ -1,6 +1,7 @@
 import {
   BedDouble,
   CircleCheck,
+  ClipboardCheck,
   ClipboardPlus,
   Clock,
   FileText,
@@ -228,6 +229,16 @@ export default function QueuePage() {
                   >
                     <Receipt className="size-4" aria-hidden="true" />
                     <span className="hidden lg:inline">Bill</span>
+                  </Link>
+                )}
+                {entry.mizajResult && (
+                  <Link
+                    to={`/queue/${entry.id}/mizaj/print`}
+                    className="btn btn-outline btn-primary btn-sm"
+                    aria-label={`MIZAJ: ${entry.patient.name}`}
+                  >
+                    <ClipboardCheck className="size-4" aria-hidden="true" />
+                    <span className="hidden lg:inline">MIZAJ</span>
                   </Link>
                 )}
                 {entry.prescriptionId && (

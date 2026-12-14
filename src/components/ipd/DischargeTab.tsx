@@ -1,3 +1,4 @@
+import { admissionPath } from '@/utils/billOwner'
 import { DoorOpen, FileText, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -25,7 +26,7 @@ interface DischargeTabProps {
 
 export function DischargeTab({ admission, role, onChanged }: DischargeTabProps) {
   const [dialog, setDialog] = useState<'request' | 'discharge' | null>(null)
-  const bill = useResource(ipdBillsService.summary, admission.id)
+  const bill = useResource(ipdBillsService.summary, admissionPath(admission.id))
   const admitted = admission.status === 'ADMITTED'
   const requested = admission.dischargeRequested
   const canRequest = DISCHARGE_REQUEST_ROLES.includes(role) && admitted && !requested

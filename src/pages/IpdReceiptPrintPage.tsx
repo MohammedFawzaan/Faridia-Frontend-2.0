@@ -33,10 +33,11 @@ export default function IpdReceiptPrintPage() {
   }
 
   return (
-    <PrintSheet title="IPD receipt">
+    <PrintSheet title={receipt.emergency ? 'Emergency receipt' : 'IPD receipt'}>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
         <PrintField label="Receipt no." value={receipt.number} />
-        <PrintField label="IPD no." value={receipt.admission.yearIpdId} />
+        {receipt.admission && <PrintField label="IPD no." value={receipt.admission.yearIpdId} />}
+        {receipt.emergency && <PrintField label="Emergency no." value={receipt.emergency.yearEId ?? '—'} />}
         <PrintField label="Date" value={formatDateTime(receipt.createdAt)} />
         <PrintField label="Payment" value={receipt.paymentMethod ?? '—'} />
       </dl>
@@ -49,11 +50,13 @@ export default function IpdReceiptPrintPage() {
           value={`${formatAge(receipt.patient)} · ${GENDER_LABELS[receipt.patient.gender]}`}
         />
         <PrintField label="Mobile" value={receipt.patient.mobile} />
-        <PrintField label="Department" value={receipt.admission.department} />
-        <PrintField
-          label="Ward / bed"
-          value={receipt.admission.ward ? `${receipt.admission.ward} · ${receipt.admission.bed}` : '—'}
-        />
+        <PrintField label="Department" value={(receipt.admission ?? receipt.emergency)?.department ?? '—'} />
+        {receipt.admission && (
+          <PrintField
+            label="Ward / bed"
+            value={receipt.admission.ward ? `${receipt.admission.ward} · ${receipt.admission.bed}` : '—'}
+          />
+        )}
       </dl>
 
       <table className="table mt-4">

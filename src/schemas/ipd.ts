@@ -110,3 +110,26 @@ export const discountSchema = z
       context.addIssue({ code: 'custom', path: ['value'], message: `${label} can have at most 2 decimals` })
     }
   })
+
+export const otBookingSchema = z.object({
+  otId: z.string().min(1, 'Choose an OT room'),
+  otNote: z.string().trim().max(1000, 'The note must be at most 1000 characters'),
+})
+
+export const babyRecordSchema = z.object({
+  motherName: z.string().trim().min(1, "Enter the mother's name").max(90, 'The name must be at most 90 characters'),
+  fatherName: z.string().trim().min(1, "Enter the father's name").max(90, 'The name must be at most 90 characters'),
+  motherAge: z
+    .string()
+    .trim()
+    .regex(/^\d{2}$/, "Enter the mother's age in years")
+    .refine((value) => Number(value) >= 10 && Number(value) <= 70, "Mother's age must be 10 to 70"),
+  babySex: z.string().min(1, 'Choose male, female or others'),
+  babyWeight: z
+    .string()
+    .trim()
+    .regex(/^\d+(\.\d{1,2})?$/, 'Enter the weight in kg, up to 2 decimals')
+    .refine((value) => Number(value) >= 0.2 && Number(value) <= 9, 'Weight must be 0.2 to 9 kg'),
+  bornAt: z.string().min(1, 'Enter the date and time of birth'),
+  remark: z.string().trim().max(1000, 'Remarks must be at most 1000 characters'),
+})

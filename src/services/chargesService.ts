@@ -2,13 +2,13 @@ import type { Charge, ChargePayload } from '@/types/ipd'
 import { axiosInstance, responseData } from './axiosInstance'
 
 export const chargesService = {
-  list: async (ipdId: number) => responseData<Charge[]>(await axiosInstance.get(`/admissions/${ipdId}/charges`)),
-  create: async (ipdId: number, payload: ChargePayload, idempotencyKey: string) =>
+  list: async (basePath: string) => responseData<Charge[]>(await axiosInstance.get(`${basePath}/charges`)),
+  create: async (basePath: string, payload: ChargePayload, idempotencyKey: string) =>
     responseData<Charge>(
-      await axiosInstance.post(`/admissions/${ipdId}/charges`, payload, {
+      await axiosInstance.post(`${basePath}/charges`, payload, {
         headers: { 'Idempotency-Key': idempotencyKey },
       }),
     ),
-  cancel: async (ipdId: number, chargeId: number) =>
-    responseData<Charge>(await axiosInstance.patch(`/admissions/${ipdId}/charges/${chargeId}/cancel`)),
+  cancel: async (basePath: string, chargeId: number) =>
+    responseData<Charge>(await axiosInstance.patch(`${basePath}/charges/${chargeId}/cancel`)),
 }

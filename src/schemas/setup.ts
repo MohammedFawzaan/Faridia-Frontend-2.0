@@ -47,6 +47,8 @@ export const chargeItemSchema = z.object({
 
 export const symptomSchema = z.object({ name: text('Name', 2, 255) })
 
+export const otRoomSchema = z.object({ name: text('Name', 2, 255) })
+
 export const medicineSchema = z.object({ name: text('Name', 2, 255), isFree: z.boolean() })
 
 export const paymentMethodSchema = z.object({ name: text('Name', 2, 30) })

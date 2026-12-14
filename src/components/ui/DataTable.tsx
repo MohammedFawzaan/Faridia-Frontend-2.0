@@ -15,7 +15,7 @@ export interface Column<T> {
 interface DataTableProps<T> {
   columns: Column<T>[]
   rows: T[]
-  rowKey: (row: T) => string | number
+  rowKey: (row: T, index: number) => string | number
   status: QueryStatus
   errorMessage?: string
   onRetry: () => void
@@ -106,9 +106,9 @@ export function DataTable<T>({
                     ))}
                   </tr>
                 ))
-              : rows.map((row) => (
+              : rows.map((row, index) => (
                   <tr
-                    key={rowKey(row)}
+                    key={rowKey(row, index)}
                     className={`hover:bg-primary/5 ${onRowClick ? 'cursor-pointer' : ''}`}
                     tabIndex={onRowClick ? 0 : undefined}
                     onClick={

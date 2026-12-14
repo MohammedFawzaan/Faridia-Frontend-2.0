@@ -19,6 +19,7 @@ export interface Admission {
   yearIpdId: number
   status: AdmissionStatus
   queueId: number | null
+  emergencyId: number | null
   preDiagnosis: string
   remarks: string | null
   attendant: string
@@ -66,7 +67,8 @@ export interface AdmissionSummary {
 }
 
 export interface AdmissionPayload {
-  queueId: number
+  queueId?: number
+  emergencyId?: number
   departmentId: number
   bedId: number
   preDiagnosis: string

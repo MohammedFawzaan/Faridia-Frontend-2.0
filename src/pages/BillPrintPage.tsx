@@ -36,7 +36,11 @@ export default function BillPrintPage() {
     <PrintSheet title="OPD bill">
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
         <PrintField label="Bill no." value={bill.number} />
-        <PrintField label="OPD no." value={bill.opdNumber ?? '—'} />
+        {bill.emergencyNumber === null ? (
+          <PrintField label="OPD no." value={bill.opdNumber ?? '—'} />
+        ) : (
+          <PrintField label="Emergency no." value={bill.emergencyNumber} />
+        )}
         <PrintField label="Date" value={formatDateTime(bill.createdAt)} />
         <PrintField label="Payment" value={bill.paymentMethod?.name ?? '—'} />
       </dl>
@@ -46,7 +50,7 @@ export default function BillPrintPage() {
         <PrintField label="Patient id" value={bill.patient.patientId} />
         <PrintField label="Age / gender" value={`${formatAge(bill.patient)} · ${GENDER_LABELS[bill.patient.gender]}`} />
         <PrintField label="Mobile" value={bill.patient.mobile} />
-        <PrintField label="Doctor" value={bill.doctor.name} />
+        {bill.doctor && <PrintField label="Doctor" value={bill.doctor.name} />}
         <PrintField label="Department" value={bill.department.name} />
       </dl>
 

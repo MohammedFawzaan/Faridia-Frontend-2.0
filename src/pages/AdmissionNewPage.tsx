@@ -19,9 +19,11 @@ import { toApiError, type ApiError } from '@/services/apiError'
 import { bedsService } from '@/services/bedsService'
 import { departmentsService } from '@/services/departmentsService'
 import { paymentMethodsService } from '@/services/paymentMethodsService'
+import { emergencyService } from '@/services/emergencyService'
 import { queueService } from '@/services/queueService'
 import { toast } from '@/stores/toastStore'
 import type { FieldErrors } from '@/types/api'
+import type { PatientSummary } from '@/types/admission'
 import { RELATIONSHIPS } from '@/utils/admission'
 import { formatTime } from '@/utils/date'
 import { validate } from '@/utils/forms'
@@ -41,13 +43,52 @@ const EMPTY_VALUES: AdmissionValues = {
   paymentMethodId: '',
 }
 
+interface AdmitSource {
+  patient: PatientSummary
+  queueId?: number
+  emergencyId?: number
+  admissionId: number | null
+  facts: { label: string; value: string | number }[]
+  backPath: string
+}
+
+const fetchSource = async (key: string): Promise<AdmitSource> => {
+  const [kind, id] = key.split(':')
+  if (kind === 'emergency') {
+    const visit = await emergencyService.get(id)
+    return {
+      patient: visit.patient,
+      emergencyId: visit.id,
+      admissionId: visit.admissionId,
+      facts: [
+        { label: 'ER no.', value: visit.yearEId ?? '—' },
+        { label: 'Arrived', value: formatTime(visit.createdAt) },
+        { label: 'Department', value: visit.department.name },
+      ],
+      backPath: `/emergency/${visit.id}`,
+    }
+  }
+  const entry = await queueService.get(id)
+  return {
+    patient: entry.patient,
+    queueId: entry.id,
+    admissionId: entry.admissionId,
+    facts: [
+      { label: 'Token', value: entry.sl },
+      { label: 'Arrived', value: formatTime(entry.createdAt) },
+      { label: 'Doctor', value: entry.doctor.name },
+    ],
+    backPath: '/queue',
+  }
+}
+
 const BED_CONFLICT_CODES = ['BED_OCCUPIED', 'BED_NOT_AVAILABLE']
 
 export default function AdmissionNewPage() {
-  const { queueId = '' } = useParams()
+  const { queueId = '', emergencyId } = useParams()
   const navigate = useNavigate()
   const online = useOnlineStatus()
-  const entry = useResource(queueService.get, queueId)
+  const entry = useResource(fetchSource, emergencyId ? `emergency:${emergencyId}` : `queue:${queueId}`)
   const departments = useResource(departmentsService.list, 'IPD')
   const beds = useResource(bedsService.listAvailable, undefined)
   const paymentMethods = useResource(paymentMethodsService.list, undefined)
@@ -96,8 +137,8 @@ export default function AdmissionNewPage() {
             >
               Try again
             </button>
-            <Link to="/queue" className="btn btn-outline btn-primary">
-              Back to the queue
+            <Link to={emergencyId ? '/emergency' : '/queue'} className="btn btn-outline btn-primary">
+              Back
             </Link>
           </div>
         }
@@ -147,7 +188,8 @@ export default function AdmissionNewPage() {
     try {
       const admission = await admissionsService.create(
         {
-          queueId: queueEntry.id,
+          queueId: queueEntry.queueId,
+          emergencyId: queueEntry.emergencyId,
           departmentId: Number(checked.departmentId),
           bedId: Number(checked.bedId),
           preDiagnosis: checked.preDiagnosis,
@@ -196,18 +238,12 @@ export default function AdmissionNewPage() {
           </p>
         </div>
         <dl className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <dt className="text-sm font-semibold">Token</dt>
-            <dd className="font-heading text-2xl font-semibold text-secondary">{queueEntry.sl}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold">Arrived</dt>
-            <dd className="font-semibold">{formatTime(queueEntry.createdAt)}</dd>
-          </div>
-          <div>
-            <dt className="text-sm font-semibold">Doctor</dt>
-            <dd className="font-semibold">{queueEntry.doctor.name}</dd>
-          </div>
+          {queueEntry.facts.map((fact) => (
+            <div key={fact.label}>
+              <dt className="text-sm font-semibold">{fact.label}</dt>
+              <dd className="font-semibold text-secondary">{fact.value}</dd>
+            </div>
+          ))}
         </dl>
       </section>
 
@@ -353,7 +389,7 @@ export default function AdmissionNewPage() {
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-2">
-          <Link to="/queue" className="btn btn-ghost">
+          <Link to={queueEntry.backPath} className="btn btn-ghost">
             Cancel
           </Link>
           <Button type="submit" loading={pending} loadingText="Admitting…" disabled={!online || freeBeds.length === 0}>

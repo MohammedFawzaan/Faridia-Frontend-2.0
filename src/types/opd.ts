@@ -1,3 +1,4 @@
+import type { Temperament } from './mizaj'
 import type { Gender } from './patient'
 
 export type AgeType = 'year' | 'month' | 'day'
@@ -58,7 +59,13 @@ export interface QueueEntry {
   sl: number
   yearIpdId: number
   status: QueueStatus
+  type: 'SCREENING' | 'IN QUEUE' | 'IPD' | null
   symptom: string | null
+  temperature: string | null
+  bp: string | null
+  weight: string | null
+  mizajPoint: string | null
+  mizajResult: Temperament | null
   visitSymptoms: string | null
   createdAt: string
   patient: PatientBrief & { photoPath: string | null }
@@ -121,9 +128,10 @@ export interface Bill extends BillSummary {
   createdByName: string
   paymentMethod: { id: number; name: string } | null
   patient: PatientBrief
-  doctor: { name: string; graduation: string; postGraduation: string | null }
+  doctor: { name: string; graduation: string; postGraduation: string | null } | null
   department: { name: string }
   opdNumber: number | null
+  emergencyNumber: number | null
   items: { details: string; amount: string }[]
 }
 

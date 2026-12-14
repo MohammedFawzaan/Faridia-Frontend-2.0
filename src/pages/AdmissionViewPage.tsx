@@ -6,6 +6,7 @@ import {
   HandCoins,
   Phone,
   Pill,
+  Scissors,
   ReceiptText,
   Salad,
   type LucideIcon,
@@ -19,6 +20,7 @@ import { DischargeTab } from '@/components/ipd/DischargeTab'
 import { MedicinesTab } from '@/components/ipd/MedicinesTab'
 import { NotesTab } from '@/components/ipd/NotesTab'
 import { OverviewTab } from '@/components/ipd/OverviewTab'
+import { TheatreTab } from '@/components/ipd/TheatreTab'
 import { ReadingsSection } from '@/components/ipd/ReadingsSection'
 import { PatientAvatar } from '@/components/patients/PatientAvatar'
 import { Spinner } from '@/components/ui/Loaders'
@@ -29,10 +31,12 @@ import { useResource } from '@/hooks/useResource'
 import type { Admission } from '@/types/admission'
 import { admissionsService } from '@/services/admissionsService'
 import { useAuthStore } from '@/stores/authStore'
+import { admissionOwner } from '@/utils/billOwner'
 import { formatDateTime } from '@/utils/date'
 import { formatAge, GENDER_LABELS } from '@/utils/patient'
 
-type TabValue = 'overview' | 'charges' | 'readings' | 'notes' | 'medicines' | 'diet' | 'billing' | 'discharge'
+type TabValue =
+  'overview' | 'charges' | 'readings' | 'notes' | 'medicines' | 'diet' | 'theatre' | 'billing' | 'discharge'
 
 const TABS: { value: TabValue; label: string; icon: LucideIcon }[] = [
   { value: 'overview', label: 'Overview', icon: BedDouble },
@@ -41,6 +45,7 @@ const TABS: { value: TabValue; label: string; icon: LucideIcon }[] = [
   { value: 'notes', label: 'Notes', icon: ClipboardList },
   { value: 'medicines', label: 'Medicines', icon: Pill },
   { value: 'diet', label: 'Diet', icon: Salad },
+  { value: 'theatre', label: 'Theatre', icon: Scissors },
   { value: 'billing', label: 'Billing', icon: HandCoins },
   { value: 'discharge', label: 'Discharge', icon: DoorOpen },
 ]
@@ -127,12 +132,13 @@ function AdmissionWorkspace({ admissionId }: { admissionId: string }) {
       </div>
 
       {tab === 'overview' && <OverviewTab admission={data} role={role} onChanged={admission.reload} />}
-      {tab === 'charges' && <ChargesSection admission={data} role={role} />}
+      {tab === 'charges' && <ChargesSection owner={admissionOwner(data)} role={role} />}
       {tab === 'readings' && <ReadingsSection admission={data} role={role} />}
       {tab === 'notes' && <NotesTab admission={data} role={role} />}
       {tab === 'medicines' && <MedicinesTab admission={data} role={role} />}
       {tab === 'diet' && <DietTab admission={data} role={role} />}
-      {tab === 'billing' && <BillingTab admission={data} role={role} />}
+      {tab === 'theatre' && <TheatreTab admission={data} role={role} />}
+      {tab === 'billing' && <BillingTab owner={admissionOwner(data)} role={role} />}
       {tab === 'discharge' && <DischargeTab admission={data} role={role} onChanged={admission.reload} />}
     </div>
   )

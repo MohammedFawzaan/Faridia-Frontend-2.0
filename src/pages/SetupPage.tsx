@@ -1,5 +1,6 @@
 import {
   BedDouble,
+  Scissors,
   Pill,
   ReceiptText,
   SlidersHorizontal,
@@ -18,6 +19,7 @@ import { MedicinesPanel } from '@/components/setup/MedicinesPanel'
 import { OxygenRatesPanel } from '@/components/setup/OxygenRatesPanel'
 import { PaymentMethodsPanel } from '@/components/setup/PaymentMethodsPanel'
 import { ProceduresPanel } from '@/components/setup/ProceduresPanel'
+import { OtRoomsPanel } from '@/components/setup/OtRoomsPanel'
 import { SymptomsPanel } from '@/components/setup/SymptomsPanel'
 import { WardsBedsPanel } from '@/components/setup/WardsBedsPanel'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -37,6 +39,7 @@ const SECTIONS: Section[] = [
   { value: 'charge-items', label: 'Charge items', icon: ReceiptText, Panel: ChargeItemsPanel },
   { value: 'charge-categories', label: 'Charge categories', icon: Tags, Panel: ChargeCategoriesPanel },
   { value: 'symptoms', label: 'Symptoms', icon: Thermometer, Panel: SymptomsPanel },
+  { value: 'ot-rooms', label: 'OT rooms', icon: Scissors, Panel: OtRoomsPanel },
   { value: 'medicines', label: 'Medicines', icon: Pill, Panel: MedicinesPanel },
   { value: 'payment-methods', label: 'Payment methods', icon: Wallet, Panel: PaymentMethodsPanel },
 ]

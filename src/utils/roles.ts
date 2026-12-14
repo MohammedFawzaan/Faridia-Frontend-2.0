@@ -54,3 +54,17 @@ export const CONSULT_ROLES: UserRole[] = ['doctor', 'all-doctor']
 export const QUEUE_READ_ROLES: UserRole[] = [...OPD_DESK_ROLES, ...CONSULT_ROLES, 'screening']
 export const QUEUE_STATUS_ROLES: UserRole[] = [...OPD_DESK_ROLES, ...CONSULT_ROLES]
 export const PRESCRIPTION_READ_ROLES: UserRole[] = [...OPD_DESK_ROLES, ...CONSULT_ROLES]
+export const STOCK_ROLES: UserRole[] = ['pharmacist', 'admin', 'superadmin']
+export const ACCOUNTS_ROLES: UserRole[] = ['accounts', 'admin', 'superadmin']
+export const OWN_COLLECTION_ROLES: UserRole[] = [
+  'receptionist',
+  'cashier',
+  'pharmacist',
+  'accounts',
+  'admin',
+  'superadmin',
+]
+export const SCREENING_ROLES: UserRole[] = ['screening', 'admin', 'superadmin']
+export const OT_ROLES: UserRole[] = ['nurse', 'admin', 'superadmin']
+export const REPORT_ROLES: UserRole[] = ['receptionist', 'admin', 'superadmin']
+export const OPD_DISPENSE_ROLES: UserRole[] = ['pharmacist', 'admin', 'superadmin']

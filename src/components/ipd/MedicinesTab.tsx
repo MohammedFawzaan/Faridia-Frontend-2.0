@@ -1,3 +1,4 @@
+import { admissionOwner } from '@/utils/billOwner'
 import { PackageCheck, Plus, ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { MedicineLines, type MedicineLineErrors, type MedicineLineValues } from '@/components/opd/MedicineLines'
@@ -257,7 +258,7 @@ export function MedicinesTab({ admission, role }: MedicinesTabProps) {
       )}
       {dialog === 'amount' && (
         <AddChargeModal
-          admission={admission}
+          owner={admissionOwner(admission)}
           role={role}
           onlyPharmacy
           onClose={() => setDialog(null)}

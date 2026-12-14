@@ -14,7 +14,7 @@ import { chargesService } from '@/services/chargesService'
 import { doctorsService } from '@/services/doctorsService'
 import { oxygenRatesService } from '@/services/oxygenRatesService'
 import { proceduresService } from '@/services/proceduresService'
-import type { Admission } from '@/types/admission'
+import type { BillOwner } from '@/types/billOwner'
 import type { UserRole } from '@/types/auth'
 import type { ChargePayload } from '@/types/ipd'
 import type { ChargeCategory, ChargeItem, OxygenRate, Procedure } from '@/types/setup'
@@ -30,7 +30,7 @@ const fetchItems = (categoryId: number): Promise<ChargeItem[]> =>
   categoryId ? chargeItemsService.list(categoryId) : Promise.resolve([])
 
 interface AddChargeModalProps {
-  admission: Admission
+  owner: BillOwner
   role: UserRole
   onlyPharmacy?: boolean
   onSaved: () => void
@@ -51,7 +51,7 @@ const canSeeProcedure = (procedure: Procedure, role: UserRole) =>
   (role !== 'receptionist' && role !== 'nurse')
 
 function AddChargeForm({
-  admission,
+  owner,
   role,
   onlyPharmacy,
   lookups,
@@ -59,16 +59,17 @@ function AddChargeForm({
   onClose,
 }: AddChargeModalProps & { lookups: Lookups }) {
   const [idempotencyKey] = useState(() => crypto.randomUUID())
-  const minDate = dateKey(admission.createdAt)
+  const minDate = dateKey(owner.createdAt)
   const maxDate = todayKey()
   const categories = useMemo(
     () =>
       lookups.categories.filter((category) => {
         if (HIDDEN_SLUGS.includes(category.slug)) return false
+        if (category.slug === 'bedCharge' && !owner.bedCharges) return false
         if (category.slug === PHARMACY_SLUG) return PHARMACY_CHARGE_ROLES.includes(role)
         return !onlyPharmacy && CHARGE_ROLES.includes(role)
       }),
-    [lookups.categories, role, onlyPharmacy],
+    [lookups.categories, role, onlyPharmacy, owner.bedCharges],
   )
   const procedures = useMemo(
     () => lookups.procedures.filter((item) => canSeeProcedure(item, role)),
@@ -113,7 +114,7 @@ function AddChargeForm({
       : itemList.map((item) => ({ value: String(item.id), label: `${item.name} · ${formatMoney(item.amount)}` }))
 
   const sourceAmount = (() => {
-    if (isBed) return admission.bed?.dailyRate
+    if (isBed) return owner.bed?.dailyRate
     if (isProcedure) return procedures.find((item) => String(item.id) === form.values.sourceId)?.fee
     if (isOxygen) return lookups.oxygenRates.find((item) => String(item.id) === form.values.sourceId)?.price
     return itemList.find((item) => String(item.id) === form.values.sourceId)?.amount
@@ -135,7 +136,7 @@ function AddChargeForm({
       date: form.values.date,
       doctorId: form.values.doctorId ? Number(form.values.doctorId) : undefined,
     }
-    if (isBed) payload.bedId = admission.bed?.id
+    if (isBed) payload.bedId = owner.bed?.id
     else if (isProcedure) payload.procedureId = Number(form.values.sourceId)
     else if (isOxygen) payload.oxygenRateId = Number(form.values.sourceId)
     else if (form.values.sourceId) payload.chargeItemId = Number(form.values.sourceId)
@@ -151,10 +152,10 @@ function AddChargeForm({
       pendingLabel="Adding…"
       onClose={onClose}
       onFieldErrors={form.setErrors}
-      disabled={categories.length === 0 || (isBed && !admission.bed)}
+      disabled={categories.length === 0 || (isBed && !owner.bed)}
       onSubmit={async () => {
         if (!form.check()) return
-        await chargesService.create(admission.id, buildPayload(), idempotencyKey)
+        await chargesService.create(owner.basePath, buildPayload(), idempotencyKey)
         onSaved()
       }}
     >
@@ -175,8 +176,8 @@ function AddChargeForm({
       )}
       {isBed && (
         <p className="rounded-box bg-primary/10 px-3 py-2 font-medium">
-          {admission.bed
-            ? `One day in bed ${admission.bed.bed} (${admission.bed.wardName}) is charged at its daily rate.`
+          {owner.bed
+            ? `One day in bed ${owner.bed.bed} (${owner.bed.wardName}) is charged at its daily rate.`
             : 'This patient has no bed, so no bed charge can be added.'}
         </p>
       )}

@@ -26,13 +26,13 @@ const refundableOf = (totals: BillTotals, head: string) => {
 }
 
 interface ModalProps {
-  ipdId: number
+  basePath: string
   totals: BillTotals
   onSaved: () => void
   onClose: () => void
 }
 
-function PaymentForm({ ipdId, totals, methods, onSaved, onClose }: ModalProps & { methods: PaymentMethod[] }) {
+function PaymentForm({ basePath, totals, methods, onSaved, onClose }: ModalProps & { methods: PaymentMethod[] }) {
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const form = useForm({ paymentFor: 'hospital', amount: '', paymentMethodId: '', remark: '', ref: '' }, paymentSchema)
 
@@ -46,7 +46,7 @@ function PaymentForm({ ipdId, totals, methods, onSaved, onClose }: ModalProps & 
       onSubmit={async () => {
         if (!form.check()) return
         await ipdBillsService.pay(
-          ipdId,
+          basePath,
           {
             paymentFor: form.values.paymentFor as MoneyHead,
             amount: Number(form.values.amount),
@@ -117,7 +117,7 @@ export function PaymentModal(props: ModalProps) {
   )
 }
 
-export function RefundModal({ ipdId, totals, onSaved, onClose }: ModalProps) {
+export function RefundModal({ basePath, totals, onSaved, onClose }: ModalProps) {
   const [idempotencyKey] = useState(() => crypto.randomUUID())
   const form = useForm({ refundFor: 'hospital', amount: '', remark: '' }, refundSchema)
 
@@ -131,7 +131,7 @@ export function RefundModal({ ipdId, totals, onSaved, onClose }: ModalProps) {
       onSubmit={async () => {
         if (!form.check()) return
         await ipdBillsService.refund(
-          ipdId,
+          basePath,
           {
             refundFor: form.values.refundFor as MoneyHead,
             amount: Number(form.values.amount),
@@ -161,7 +161,7 @@ export function RefundModal({ ipdId, totals, onSaved, onClose }: ModalProps) {
   )
 }
 
-export function DiscountModal({ ipdId, totals, onSaved, onClose }: ModalProps) {
+export function DiscountModal({ basePath, totals, onSaved, onClose }: ModalProps) {
   const percent = Number(totals.discount?.percent ?? 0)
   const form = useForm(
     {
@@ -182,14 +182,14 @@ export function DiscountModal({ ipdId, totals, onSaved, onClose }: ModalProps) {
         if (!form.check()) return
         const value = Number(form.values.value)
         await ipdBillsService.setDiscount(
-          ipdId,
+          basePath,
           form.values.mode === 'percent' ? { percent: value } : { amount: value },
         )
         onSaved()
       }}
     >
       <p className="font-medium">
-        One discount per admission, taken off the hospital charges ({formatMoney(totals.hospital.charges)}). Enter 0 to
+        One discount per bill, taken off the hospital charges ({formatMoney(totals.hospital.charges)}). Enter 0 to
         remove it.
       </p>
       <SelectField

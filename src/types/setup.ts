@@ -62,6 +62,10 @@ export interface SymptomAdmin extends SetupRow {
   name: string
 }
 
+export interface OtRoomAdmin extends SetupRow {
+  name: string
+}
+
 export interface MedicineAdmin extends SetupRow {
   name: string
   isFree: boolean

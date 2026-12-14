@@ -201,5 +201,6 @@ export interface Receipt {
     gender: 'male' | 'female' | 'other'
     mobile: string
   }
-  admission: { id: number; yearIpdId: number; department: string; ward: string | null; bed: string | null }
+  admission: { id: number; yearIpdId: number; department: string; ward: string | null; bed: string | null } | null
+  emergency: { id: number; yearEId: number | null; department: string } | null
 }
