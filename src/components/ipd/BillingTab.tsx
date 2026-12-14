@@ -7,8 +7,9 @@ import { ResourceView } from '@/components/ui/ResourceView'
 import { Section } from '@/components/ui/Section'
 import { useResource } from '@/hooks/useResource'
 import { ipdBillsService } from '@/services/ipdBillsService'
+import { BILL_VIEWS } from '@/utils/billView'
 import { toast } from '@/stores/toastStore'
-import type { Admission } from '@/types/admission'
+import type { BillOwner } from '@/types/billOwner'
 import type { UserRole } from '@/types/auth'
 import type { Payment, Refund } from '@/types/ipd'
 import { formatDateTime } from '@/utils/date'
@@ -18,14 +19,14 @@ import { BillTotalsPanel } from './BillTotalsPanel'
 import { DiscountModal, PaymentModal, RefundModal } from './BillingModals'
 
 interface BillingTabProps {
-  admission: Admission
+  owner: BillOwner
   role: UserRole
 }
 
 const HEAD_LABEL: Record<string, string> = { hospital: 'Hospital', pharmacy: 'Pharmacy', lab: 'Lab' }
 
-export function BillingTab({ admission, role }: BillingTabProps) {
-  const bill = useResource(ipdBillsService.summary, admission.id)
+export function BillingTab({ owner, role }: BillingTabProps) {
+  const bill = useResource(ipdBillsService.summary, owner.basePath)
   const [dialog, setDialog] = useState<'payment' | 'refund' | 'discount' | null>(null)
   const canPay = PAYMENT_ROLES.includes(role)
   const canDiscount = DISCOUNT_ROLES.includes(role)
@@ -119,10 +120,22 @@ export function BillingTab({ admission, role }: BillingTabProps) {
                   Discount
                 </Button>
               )}
-              <Link to={`/admissions/${admission.id}/bill/print`} className="btn btn-outline btn-primary">
-                <Printer className="size-5" aria-hidden="true" />
-                Print bill
-              </Link>
+              <div className="dropdown">
+                <div tabIndex={0} role="button" className="btn btn-outline btn-primary">
+                  <Printer className="size-5" aria-hidden="true" />
+                  Print bill
+                </div>
+                <ul
+                  tabIndex={0}
+                  className="menu dropdown-content z-10 mt-1 w-72 rounded-box border border-base-300 bg-base-100 p-2 shadow"
+                >
+                  {BILL_VIEWS.map((view) => (
+                    <li key={view.value}>
+                      <Link to={`${owner.printPath}?view=${view.value}`}>{view.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
             <BillTotalsPanel totals={bill.data.totals} />
           </Section>
@@ -153,7 +166,7 @@ export function BillingTab({ admission, role }: BillingTabProps) {
 
           {dialog === 'payment' && (
             <PaymentModal
-              ipdId={admission.id}
+              basePath={owner.basePath}
               totals={bill.data.totals}
               onClose={() => setDialog(null)}
               onSaved={() => finish('The payment was collected')}
@@ -161,7 +174,7 @@ export function BillingTab({ admission, role }: BillingTabProps) {
           )}
           {dialog === 'refund' && (
             <RefundModal
-              ipdId={admission.id}
+              basePath={owner.basePath}
               totals={bill.data.totals}
               onClose={() => setDialog(null)}
               onSaved={() => finish('The refund was recorded')}
@@ -169,7 +182,7 @@ export function BillingTab({ admission, role }: BillingTabProps) {
           )}
           {dialog === 'discount' && (
             <DiscountModal
-              ipdId={admission.id}
+              basePath={owner.basePath}
               totals={bill.data.totals}
               onClose={() => setDialog(null)}
               onSaved={() => finish('The discount was saved')}
