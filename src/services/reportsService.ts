@@ -8,7 +8,7 @@ import type {
   DoctorRegisterRow,
   EmergencyRegisterRow,
   IpdRegisterRow,
-  MedicineRegisterRow,
+  MedicineRegister,
   OpdRegisterRow,
   OtRegisterRow,
   RegisterQuery,
@@ -28,7 +28,6 @@ export const reportsService = {
   ot: register<OtRegisterRow>('ot-register'),
   baby: register<BabyRegisterRow>('baby-register'),
   diet: register<DietRegisterRow>('diet-register'),
-  medicine: register<MedicineRegisterRow>('medicine-register'),
   doctor: register<DoctorRegisterRow>('doctor-register'),
   census: async (query: RegisterQuery): Promise<RegisterResponse<IpdRegisterRow>> => {
     const census = responseData<Census>(
@@ -38,7 +37,11 @@ export const reportsService = {
     )
     return { from: census.date, to: census.date, total: census.total, truncated: false, rows: census.rows }
   },
-  departmentCounts: async (query: { type: 'opd' | 'ipd'; year: number }) =>
+  medicine: async (query: { date: string; medicine?: string[] }) =>
+    responseData<MedicineRegister>(
+      await axiosInstance.get('/reports/medicine-register', { params: query, paramsSerializer: { indexes: null } }),
+    ),
+  departmentCounts: async (query: { type: 'opd' | 'ipd'; year: number; gender?: string }) =>
     responseData<DepartmentCounts>(await axiosInstance.get('/reports/department-counts', { params: query })),
   bedOccupancy: async (month: string) =>
     responseData<BedOccupancy>(await axiosInstance.get('/reports/bed-occupancy', { params: { month } })),

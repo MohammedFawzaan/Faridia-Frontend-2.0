@@ -1,79 +1,64 @@
 import { FileText, Printer } from 'lucide-react'
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { CollectionRowsTable } from '@/components/accounts/CollectionRowsTable'
 import { DateRangeFields } from '@/components/accounts/DateRangeFields'
-import { PrintHeading } from '@/components/accounts/PrintHeading'
+import { DiscountsSheet, PaymentsSheet, type SheetLayout } from '@/components/accounts/CollectionSheets'
 import { Button } from '@/components/ui/Button'
-import { DataTable, type Column } from '@/components/ui/DataTable'
 import { PageHeader } from '@/components/ui/PageHeader'
+import { ResourceView } from '@/components/ui/ResourceView'
 import { SelectField } from '@/components/ui/SelectField'
+import { EmptyState } from '@/components/ui/StateMessage'
 import { useResource } from '@/hooks/useResource'
 import { accountsService } from '@/services/accountsService'
-import type { CollectionReportType, DateRange, DiscountRow } from '@/types/accounts'
-import { isReportType, rangeError, REPORT_TYPE_OPTIONS, reportTypeLabel } from '@/utils/accounts'
-import { formatDateTime, todayKey } from '@/utils/date'
-import { formatMoney } from '@/utils/money'
+import type { CollectionReportType, DateRange } from '@/types/accounts'
+import { isReportType, LAYOUT_OPTIONS, rangeError, REPORT_TYPE_OPTIONS } from '@/utils/accounts'
+import { formatSheetKey, todayKey } from '@/utils/date'
 
-function PaymentsReport({ type, from, to }: { type: Exclude<CollectionReportType, 'discounts'> } & DateRange) {
+const EMPTY = <EmptyState title="Nothing to show" description="No entries match this selection." />
+
+function PaymentsReport({
+  type,
+  layout,
+  from,
+  to,
+}: { type: Exclude<CollectionReportType, 'discounts'>; layout: SheetLayout } & DateRange) {
   const query = useMemo(() => ({ from, to, type }), [from, to, type])
   const { data, status, error, reload } = useResource(accountsService.report, query)
   return (
-    <CollectionRowsTable
-      rows={data?.rows ?? []}
-      total={data?.total ?? '0'}
-      status={status}
-      errorMessage={error?.message}
-      onRetry={reload}
-      showStaff
-    />
+    <ResourceView status={status} error={error} onRetry={reload} loadingMessage="Loading the report…">
+      {data &&
+        (data.rows.length === 0 ? (
+          EMPTY
+        ) : (
+          <PaymentsSheet
+            type={type}
+            layout={layout}
+            rows={data.rows}
+            total={data.total}
+            period={`${formatSheetKey(from)} to ${formatSheetKey(to)}`}
+          />
+        ))}
+    </ResourceView>
   )
 }
 
-function DiscountsReport({ from, to }: DateRange) {
+function DiscountsReport({ layout, from, to }: { layout: SheetLayout } & DateRange) {
   const range = useMemo(() => ({ from, to }), [from, to])
   const { data, status, error, reload } = useResource(accountsService.discounts, range)
-  const columns: Column<DiscountRow>[] = [
-    {
-      key: 'patient',
-      header: 'Patient',
-      render: (row) => (
-        <div>
-          <p className="font-semibold text-secondary">{row.patient.name}</p>
-          <p className="text-sm">
-            {row.patient.patientId} · {formatDateTime(row.at)}
-          </p>
-        </div>
-      ),
-    },
-    { key: 'for', header: 'For', render: (row) => (row.ipdId ? `IPD #${row.ipdId}` : `Emergency #${row.emergencyId}`) },
-    { key: 'percent', header: 'Discount', mobileHidden: true, render: (row) => `${row.percent}%` },
-    { key: 'by', header: 'Given by', mobileHidden: true, render: (row) => row.byName },
-    {
-      key: 'amount',
-      header: 'Amount',
-      render: (row) => <span className="font-semibold">{formatMoney(row.amount)}</span>,
-    },
-  ]
   return (
-    <div className="flex flex-col gap-3">
-      <DataTable
-        columns={columns}
-        rows={data?.rows ?? []}
-        rowKey={(_, index) => index}
-        status={status}
-        errorMessage={error?.message}
-        onRetry={reload}
-        emptyTitle="No discounts"
-        emptyDescription="No discount was given in this period."
-      />
-      {data && data.rows.length > 0 && (
-        <p className="flex items-center justify-between px-1 text-lg font-semibold text-secondary">
-          <span>Total discount</span>
-          <span>{formatMoney(data.total)}</span>
-        </p>
-      )}
-    </div>
+    <ResourceView status={status} error={error} onRetry={reload} loadingMessage="Loading the report…">
+      {data &&
+        (data.rows.length === 0 ? (
+          EMPTY
+        ) : (
+          <DiscountsSheet
+            layout={layout}
+            rows={data.rows}
+            total={data.total}
+            period={`${formatSheetKey(from)} to ${formatSheetKey(to)}`}
+          />
+        ))}
+    </ResourceView>
   )
 }
 
@@ -82,6 +67,7 @@ export default function CollectionReportPage() {
   const today = todayKey()
   const typeParam = params.get('type')
   const type: CollectionReportType = isReportType(typeParam) ? typeParam : 'opd'
+  const layout: SheetLayout = params.get('layout') === 'by-day' ? 'by-day' : 'daily'
   const from = params.get('from') ?? today
   const to = params.get('to') ?? today
   const error = rangeError(from, to)
@@ -94,26 +80,30 @@ export default function CollectionReportPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader
-        icon={FileText}
-        title="Collection report"
-        description="Every payment, refund or discount in a period, with the total."
-        actions={
-          <Button className="no-print" onClick={() => window.print()} disabled={Boolean(error)}>
-            <Printer className="size-4" aria-hidden="true" />
-            Print
-          </Button>
-        }
-      />
-      <PrintHeading title={reportTypeLabel(type)} period={`${from} to ${to}`} />
-
-      <div className="no-print flex flex-col gap-3">
-        <div className="max-w-xs">
+      <div className="no-print flex flex-col gap-4">
+        <PageHeader
+          icon={FileText}
+          title="Collection report"
+          description="Every payment, refund or discount in a period, with the total."
+          actions={
+            <Button onClick={() => window.print()} disabled={Boolean(error)}>
+              <Printer className="size-4" aria-hidden="true" />
+              Print
+            </Button>
+          }
+        />
+        <div className="grid gap-3 sm:grid-cols-2">
           <SelectField
             label="Report"
             options={REPORT_TYPE_OPTIONS}
             value={type}
             onChange={(event) => update({ type: event.target.value })}
+          />
+          <SelectField
+            label="Layout"
+            options={LAYOUT_OPTIONS}
+            value={layout}
+            onChange={(event) => update({ layout: event.target.value })}
           />
         </div>
         <DateRangeFields from={from} to={to} error={error} onChange={update} />
@@ -121,9 +111,9 @@ export default function CollectionReportPage() {
 
       {!error &&
         (type === 'discounts' ? (
-          <DiscountsReport from={from} to={to} />
+          <DiscountsReport layout={layout} from={from} to={to} />
         ) : (
-          <PaymentsReport type={type} from={from} to={to} />
+          <PaymentsReport type={type} layout={layout} from={from} to={to} />
         ))}
     </div>
   )

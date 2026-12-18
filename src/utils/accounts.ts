@@ -12,6 +12,11 @@ export const REPORT_TYPE_OPTIONS: { value: CollectionReportType; label: string }
   { value: 'discounts', label: 'Discounts' },
 ]
 
+export const LAYOUT_OPTIONS = [
+  { value: 'daily', label: 'Every entry' },
+  { value: 'by-day', label: 'Total per day' },
+]
+
 export const isReportType = (value: string | null): value is CollectionReportType =>
   REPORT_TYPE_OPTIONS.some((option) => option.value === value)
 

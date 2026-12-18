@@ -11,7 +11,18 @@ export interface CollectionRow {
   kind: CollectionKind
   amount: string
   paymentMethod: string | null
-  patient: { patientId: string; name: string }
+  number: number | null
+  doctor: string | null
+  patient: {
+    patientId: string
+    name: string
+    fatherName: string | null
+    age: number | null
+    ageType: string | null
+    gender: string | null
+    address: string | null
+    mobile: string | null
+  }
   byAuth: string
   byName: string
 }
@@ -65,7 +76,7 @@ export interface DiscountRow {
   at: string
   ipdId: number | null
   emergencyId: number | null
-  patient: { patientId: string; name: string }
+  patient: { patientId: string; name: string; age: number | null; ageType: string | null }
   percent: string
   amount: string
   byName: string

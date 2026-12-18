@@ -24,12 +24,14 @@ export interface OpdRegisterRow extends PatientColumns {
   department: string
   doctor: string
   symptom: string | null
+  advice: string | null
   remark: string | null
 }
 
 export interface IpdRegisterRow extends PatientColumns {
   at: string
   ipdNumber: number
+  opdNumber: number | null
   department: string
   diagnosis: string
   ward: string | null
@@ -47,18 +49,30 @@ export interface EmergencyRegisterRow extends PatientColumns {
 }
 
 export interface OtRegisterRow {
+  id: number
   at: string
   ipdNumber: number
   patientId: string
   name: string
+  address: string
+  city: string | null
+  age: number
+  ageType: 'year' | 'month' | 'day'
+  gender: string
   room: string
+  bed: string | null
+  diagnosis: string
   status: string
   releasedAt: string | null
+  dischargedAt: string | null
   note: string | null
 }
 
 export interface BabyRegisterRow {
+  id: number
   bornAt: string
+  address: string
+  city: string | null
   ipdNumber: number
   motherName: string
   fatherName: string
@@ -72,18 +86,38 @@ export interface DietRegisterRow {
   date: string
   patientId: string
   name: string
+  fatherName: string | null
+  age: number
+  ageType: 'year' | 'month' | 'day'
+  gender: string
   ipdNumber: number | null
   breakfast: string
   lunch: string
   dinner: string
 }
 
+export interface MedicineStockColumn {
+  id: number
+  name: string
+  opening: number
+  added: number
+  dispatched: number
+  available: number
+}
+
 export interface MedicineRegisterRow {
-  medicine: string
-  opdPrescribed: number
-  opdGiven: number
-  ipdAssigned: number
-  ipdGiven: number
+  at: string
+  opdNumber: number | null
+  ipdNumber: number | null
+  patientId: string
+  name: string
+  given: Record<string, number>
+}
+
+export interface MedicineRegister {
+  date: string
+  medicines: MedicineStockColumn[]
+  rows: MedicineRegisterRow[]
 }
 
 export interface DoctorRegisterRow {
@@ -91,6 +125,7 @@ export interface DoctorRegisterRow {
   doctor: string
   department: string | null
   patients: number
+  fee: string
   fees: string
 }
 
@@ -128,5 +163,6 @@ export interface RegisterQuery {
   from: string
   to: string
   departmentId?: number
+  roomId?: number
   search?: string
 }

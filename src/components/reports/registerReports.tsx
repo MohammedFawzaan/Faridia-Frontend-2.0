@@ -6,169 +6,234 @@ import type {
   DoctorRegisterRow,
   EmergencyRegisterRow,
   IpdRegisterRow,
-  MedicineRegisterRow,
   OpdRegisterRow,
   OtRegisterRow,
-  PatientColumns,
   RegisterQuery,
   RegisterResponse,
 } from '@/types/reports'
-import { formatDateTime } from '@/utils/date'
-import { formatMoney } from '@/utils/money'
-import { formatAge, GENDER_LABELS } from '@/utils/patient'
+import { formatSheetDate, formatSheetDateTime, formatSheetKey } from '@/utils/date'
 
-export interface ReportColumn<T> {
+export interface SheetColumn<T> {
   header: string
-  render: (row: T) => ReactNode
-  right?: boolean
+  render: (row: T, index: number, period: ReportPeriod) => ReactNode
+}
+
+export interface ReportPeriod {
+  from: string
+  to: string
 }
 
 export interface RegisterConfig<T> {
   title: string
-  description: string
+  recognition?: 'national' | 'central'
   filter: 'range' | 'range-search' | 'day'
   departmentType?: 'OPD' | 'IPD'
+  rooms?: boolean
+  notes?: (period: ReportPeriod) => ReactNode
   fetch: (query: RegisterQuery) => Promise<RegisterResponse<T>>
-  columns: ReportColumn<T>[]
+  columns: SheetColumn<T>[]
 }
 
-const patientColumns = <T extends PatientColumns>(): ReportColumn<T>[] => [
-  { header: 'Patient id', render: (row) => row.patientId },
-  { header: 'Patient', render: (row) => row.name },
-  { header: 'Father', render: (row) => row.fatherName ?? '—' },
-  {
-    header: 'Age / gender',
-    render: (row) => `${formatAge(row)} · ${GENDER_LABELS[row.gender as keyof typeof GENDER_LABELS] ?? row.gender}`,
-  },
-  { header: 'Address', render: (row) => [row.address, row.city].filter(Boolean).join(', ') },
+const serial: SheetColumn<unknown> = { header: 'S No', render: (_, index) => index + 1 }
+
+const patientAge = (row: { age: number; ageType: string }) => `${row.age} ${row.ageType}`
+
+const address = (row: { address: string; city: string | null }) => [row.address, row.city].filter(Boolean).join(', ')
+
+const departmentBed = (row: IpdRegisterRow) => [row.ward, row.bed].filter(Boolean).join(' ')
+
+const ipdRegisterColumns = (variant: 'central' | 'department'): SheetColumn<IpdRegisterRow>[] => [
+  serial,
+  { header: 'Date', render: (row) => formatSheetDate(row.at) },
+  { header: 'CIPD Reg. No.', render: (row) => row.ipdNumber },
+  { header: 'COPD Reg. No.', render: (row) => row.opdNumber ?? '' },
+  { header: 'UHID', render: (row) => row.patientId },
+  { header: 'Patient Name', render: (row) => row.name },
+  { header: 'Father Name', render: (row) => row.fatherName ?? '' },
+  { header: 'Age', render: patientAge },
+  { header: 'Gender', render: (row) => row.gender },
+  { header: 'Address', render: address },
+  ...(variant === 'central'
+    ? [{ header: 'Department Name', render: (row: IpdRegisterRow) => row.department }]
+    : [
+        {
+          header: 'Discharge Date',
+          render: (row: IpdRegisterRow) => (row.releasedAt ? formatSheetDate(row.releasedAt) : ''),
+        },
+        { header: 'Diagnosis', render: (row: IpdRegisterRow) => row.diagnosis },
+        { header: 'Department Name', render: (row: IpdRegisterRow) => row.department },
+        { header: 'Department Bed', render: departmentBed },
+      ]),
 ]
 
-const ipdColumns: ReportColumn<IpdRegisterRow>[] = [
-  { header: 'Admitted', render: (row) => formatDateTime(row.at) },
-  { header: 'IPD no.', render: (row) => row.ipdNumber },
-  ...patientColumns<IpdRegisterRow>(),
-  { header: 'Department', render: (row) => row.department },
-  { header: 'Diagnosis', render: (row) => row.diagnosis },
-  { header: 'Ward / bed', render: (row) => (row.ward ? `${row.ward} · ${row.bed}` : '—') },
-  { header: 'Discharged', render: (row) => (row.releasedAt ? formatDateTime(row.releasedAt) : '—') },
+const opdRegisterColumns = (variant: 'central' | 'department'): SheetColumn<OpdRegisterRow>[] => [
+  serial,
+  { header: 'Date', render: (row) => formatSheetDate(row.at) },
+  { header: 'COPD Regn No.', render: (row) => row.opdNumber },
+  { header: 'UHID', render: (row) => row.patientId },
+  { header: 'Patient Name', render: (row) => row.name },
+  { header: variant === 'central' ? 'Father name' : 'Father Name', render: (row) => row.fatherName ?? '' },
+  { header: 'Age/Gender', render: (row) => `${patientAge(row)}/${row.gender}` },
+  { header: 'Address', render: address },
+  { header: 'Department Name', render: (row) => row.department },
+  ...(variant === 'department'
+    ? [
+        { header: 'Symptom', render: (row: OpdRegisterRow) => row.symptom ?? '' },
+        { header: 'Advice', render: (row: OpdRegisterRow) => row.advice ?? '' },
+      ]
+    : []),
+  { header: 'Remark', render: (row) => row.remark ?? '' },
 ]
 
 export const REGISTER_REPORTS = {
   'opd-register': {
-    title: 'OPD register',
-    description: 'Every patient registered in the OPD queue in a period.',
+    title: 'Central OPD Register',
     filter: 'range-search',
     departmentType: 'OPD',
     fetch: reportsService.opd,
-    columns: [
-      { header: 'Date', render: (row) => formatDateTime(row.at) },
-      { header: 'OPD no.', render: (row) => row.opdNumber },
-      ...patientColumns<OpdRegisterRow>(),
-      { header: 'Department', render: (row) => row.department },
-      { header: 'Doctor', render: (row) => row.doctor },
-      { header: 'Remarks', render: (row) => row.remark ?? '—' },
-    ],
+    columns: opdRegisterColumns('central'),
+  } satisfies RegisterConfig<OpdRegisterRow>,
+  'opd-register-department': {
+    title: 'Departmental OPD Register',
+    filter: 'range-search',
+    departmentType: 'OPD',
+    fetch: reportsService.opd,
+    columns: opdRegisterColumns('department'),
   } satisfies RegisterConfig<OpdRegisterRow>,
   'ipd-register': {
-    title: 'IPD register',
-    description: 'Every admission in a period, discharged patients included.',
+    title: 'Central IPD Register',
     filter: 'range-search',
     departmentType: 'IPD',
     fetch: reportsService.ipd,
-    columns: ipdColumns,
+    columns: ipdRegisterColumns('central'),
   } satisfies RegisterConfig<IpdRegisterRow>,
-  'emergency-register': {
-    title: 'Emergency register',
-    description: 'Every emergency visit in a period.',
+  'ipd-register-department': {
+    title: 'Departmental  IPD Register',
     filter: 'range-search',
-    fetch: reportsService.emergency,
-    columns: [
-      { header: 'Date', render: (row) => formatDateTime(row.at) },
-      { header: 'ER no.', render: (row) => row.emergencyNumber ?? '—' },
-      ...patientColumns<EmergencyRegisterRow>(),
-      { header: 'Department', render: (row) => row.department },
-      { header: 'Symptoms', render: (row) => row.symptom },
-      { header: 'Status', render: (row) => row.status },
-      { header: 'Remarks', render: (row) => row.remarks ?? '—' },
-    ],
-  } satisfies RegisterConfig<EmergencyRegisterRow>,
+    departmentType: 'IPD',
+    fetch: reportsService.ipd,
+    columns: ipdRegisterColumns('department'),
+  } satisfies RegisterConfig<IpdRegisterRow>,
   'midnight-census': {
-    title: 'IPD midnight census',
-    description: 'Patients in the hospital at the end of a day.',
+    title: ' IPD Midnight Report ',
     filter: 'day',
     departmentType: 'IPD',
     fetch: reportsService.census,
-    columns: ipdColumns,
+    columns: [
+      serial,
+      { header: 'Date', render: (_row, _index, period) => formatSheetKey(period.from) },
+      { header: 'CIPD Reg. No.', render: (row) => row.ipdNumber },
+      { header: 'COPD Reg. No.', render: (row) => row.opdNumber ?? '' },
+      { header: 'UHID', render: (row) => row.patientId },
+      { header: 'Patient Name', render: (row) => row.name },
+      { header: 'Father Name', render: (row) => row.fatherName ?? '' },
+      { header: 'Age', render: (row) => row.age },
+      { header: 'Gender', render: (row) => row.gender },
+      { header: 'Address', render: address },
+      { header: 'Diagnosis', render: (row) => row.diagnosis },
+      { header: 'Department Name', render: (row) => row.department },
+      { header: 'Department Bed', render: departmentBed },
+      { header: 'Date of Admision', render: (row) => formatSheetDate(row.at) },
+      { header: 'Discharge Date', render: (row) => (row.releasedAt ? formatSheetDate(row.releasedAt) : '') },
+    ],
   } satisfies RegisterConfig<IpdRegisterRow>,
+  'emergency-register': {
+    title: 'Emergency Register',
+    filter: 'range-search',
+    fetch: reportsService.emergency,
+    columns: [
+      { header: 'Date', render: (row) => formatSheetDate(row.at) },
+      serial,
+      { header: 'UHID', render: (row) => row.patientId },
+      { header: 'Emergency.OPD No', render: (row) => row.emergencyNumber ?? '' },
+      { header: 'Patient Name', render: (row) => row.name },
+      { header: 'Father Name', render: (row) => row.fatherName ?? '' },
+      { header: 'Age', render: patientAge },
+      { header: 'Gender', render: (row) => row.gender },
+      { header: 'Address', render: address },
+      { header: 'Department Name', render: (row) => row.department },
+      { header: 'Symptom', render: (row) => row.symptom },
+      { header: 'Remarks', render: (row) => row.remarks ?? '' },
+    ],
+  } satisfies RegisterConfig<EmergencyRegisterRow>,
   'ot-register': {
-    title: 'Operation theatre register',
-    description: 'OT bookings in a period.',
+    title: '',
+    recognition: 'central',
     filter: 'range',
+    rooms: true,
     fetch: reportsService.ot,
     columns: [
-      { header: 'Booked', render: (row) => formatDateTime(row.at) },
-      { header: 'IPD no.', render: (row) => row.ipdNumber },
-      { header: 'Patient id', render: (row) => row.patientId },
-      { header: 'Patient', render: (row) => row.name },
-      { header: 'OT room', render: (row) => row.room },
-      { header: 'Status', render: (row) => (row.status === 'booked' ? 'In OT' : 'Released') },
-      { header: 'Released', render: (row) => (row.releasedAt ? formatDateTime(row.releasedAt) : '—') },
-      { header: 'Note', render: (row) => row.note ?? '—' },
+      { header: 'Date Time', render: (row) => formatSheetDateTime(row.at) },
+      serial,
+      { header: ' Reg. No.', render: (row) => row.id },
+      { header: 'UHID', render: (row) => row.patientId },
+      { header: 'Name', render: (row) => row.name },
+      { header: 'Address', render: address },
+      { header: 'Age / Gender', render: (row) => `${row.age}/${row.gender}` },
+      { header: 'Bed', render: (row) => row.bed ?? '' },
+      { header: 'Diagnosis', render: (row) => row.diagnosis },
+      { header: 'O.T Note', render: (row) => row.note ?? '' },
+      { header: 'Date of Discharge', render: (row) => (row.dischargedAt ? formatSheetDateTime(row.dischargedAt) : '') },
     ],
   } satisfies RegisterConfig<OtRegisterRow>,
   'baby-register': {
-    title: 'Baby register',
-    description: 'Births recorded in a period.',
+    title: '     BIRTH RECORD REGISTER',
+    recognition: 'central',
     filter: 'range',
     fetch: reportsService.baby,
     columns: [
-      { header: 'Born', render: (row) => formatDateTime(row.bornAt) },
-      { header: 'IPD no.', render: (row) => row.ipdNumber },
-      { header: 'Mother', render: (row) => `${row.motherName} (${row.motherAge})` },
-      { header: 'Father', render: (row) => row.fatherName },
-      { header: 'Sex', render: (row) => row.babySex },
-      { header: 'Weight', render: (row) => `${row.babyWeight} kg` },
-      { header: 'Remarks', render: (row) => row.remark ?? '—' },
+      { header: 'Date Time', render: (row) => formatSheetDateTime(row.bornAt) },
+      serial,
+      { header: ' Reg. No.', render: (row) => row.id },
+      { header: 'Mother Name', render: (row) => row.motherName },
+      { header: 'Father Name.', render: (row) => row.fatherName },
+      { header: 'Address', render: address },
+      { header: 'Age', render: (row) => row.motherAge },
+      { header: 'Baby Gender', render: (row) => row.babySex },
+      { header: 'Baby Wt.', render: (row) => `${row.babyWeight} Kg` },
+      { header: 'Date of Birth', render: (row) => formatSheetDate(row.bornAt) },
+      {
+        header: 'Time',
+        render: (row) =>
+          new Date(row.bornAt).toLocaleTimeString('en-GB', {
+            timeZone: 'Asia/Kolkata',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+      },
+      { header: 'Remarks', render: (row) => row.remark ?? '' },
     ],
   } satisfies RegisterConfig<BabyRegisterRow>,
   'diet-register': {
-    title: 'Diet register',
-    description: 'Diets set for the patients in the wards in a period.',
+    title: 'DIET REGISTER',
     filter: 'range',
     fetch: reportsService.diet,
     columns: [
-      { header: 'Date', render: (row) => row.date },
-      { header: 'IPD no.', render: (row) => row.ipdNumber ?? '—' },
-      { header: 'Patient id', render: (row) => row.patientId },
-      { header: 'Patient', render: (row) => row.name },
-      { header: 'Breakfast', render: (row) => row.breakfast },
-      { header: 'Lunch', render: (row) => row.lunch },
-      { header: 'Dinner', render: (row) => row.dinner },
+      { header: 'Date', render: (row) => formatSheetDate(row.date) },
+      { header: 'UHID.', render: (row) => row.patientId },
+      { header: 'CIPD No', render: (row) => row.ipdNumber ?? '' },
+      { header: 'Patient Name', render: (row) => row.name },
+      { header: 'Father Name', render: (row) => row.fatherName ?? '' },
+      { header: 'Age', render: patientAge },
+      { header: 'Gender', render: (row) => row.gender },
+      { header: 'BREAKFAST', render: (row) => row.breakfast },
+      { header: 'LUNCH', render: (row) => row.lunch },
+      { header: 'DINNER', render: (row) => row.dinner },
     ],
   } satisfies RegisterConfig<DietRegisterRow>,
-  'medicine-register': {
-    title: 'Medicine register',
-    description: 'Medicines prescribed in the OPD and assigned in the IPD, and how much was given.',
-    filter: 'range',
-    fetch: reportsService.medicine,
-    columns: [
-      { header: 'Medicine', render: (row) => row.medicine },
-      { header: 'OPD prescribed', render: (row) => row.opdPrescribed, right: true },
-      { header: 'OPD given', render: (row) => row.opdGiven, right: true },
-      { header: 'IPD assigned', render: (row) => row.ipdAssigned, right: true },
-      { header: 'IPD given', render: (row) => row.ipdGiven, right: true },
-    ],
-  } satisfies RegisterConfig<MedicineRegisterRow>,
   'doctor-register': {
-    title: 'Doctor register',
-    description: 'OPD patients and registration fees per doctor.',
+    title: 'DOCTOR PATIENT DETAILS',
     filter: 'range',
+    notes: (period) => (
+      <h4>
+        Start Date: {period.from} End Date: {period.to}
+      </h4>
+    ),
     fetch: reportsService.doctor,
     columns: [
-      { header: 'Doctor', render: (row) => row.doctor },
-      { header: 'Department', render: (row) => row.department ?? '—' },
-      { header: 'Patients', render: (row) => row.patients, right: true },
-      { header: 'Fees collected', render: (row) => formatMoney(row.fees), right: true },
+      { header: 'Doctor Name', render: (row) => row.doctor },
+      { header: 'Doctor Fees.', render: (row) => row.fee },
+      { header: 'Amount.', render: (row) => row.fees },
     ],
   } satisfies RegisterConfig<DoctorRegisterRow>,
 }

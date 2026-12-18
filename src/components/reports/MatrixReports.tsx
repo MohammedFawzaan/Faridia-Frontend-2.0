@@ -1,18 +1,13 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { PrintHeading } from '@/components/accounts/PrintHeading'
 import { ResourceView } from '@/components/ui/ResourceView'
-import { EmptyState } from '@/components/ui/StateMessage'
-import { SelectField } from '@/components/ui/SelectField'
-import { TextField } from '@/components/ui/TextField'
 import { useResource } from '@/hooks/useResource'
 import { reportsService } from '@/services/reportsService'
-import { todayKey } from '@/utils/date'
+import { formatSheetKey, todayKey } from '@/utils/date'
+import { FilterBar, FilterInput, FilterSelect } from './ReportFilters'
+import { EmptyRow, ReportSheet } from './ReportSheet'
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-const TABLE = 'table table-xs print:text-[10px]'
-const WRAPPER =
-  'overflow-x-auto rounded-box border border-base-300 bg-base-100 print:overflow-visible print:rounded-none print:border-0'
+const MONTHS = ['Jan', 'Feb', 'March', 'April', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 const useParam = (name: string, fallback: string) => {
   const [params, setParams] = useSearchParams()
@@ -28,18 +23,22 @@ const useParam = (name: string, fallback: string) => {
 export function DepartmentCountsReport() {
   const [year, setYear] = useParam('year', todayKey().slice(0, 4))
   const [type, setType] = useParam('type', 'opd')
+  const [gender, setGender] = useParam('gender', '')
   const valid = /^\d{4}$/.test(year) && Number(year) >= 2000
   const query = useMemo(
-    () => ({ type: type === 'ipd' ? ('ipd' as const) : ('opd' as const), year: Number(year) }),
-    [type, year],
+    () => ({
+      type: type === 'ipd' ? ('ipd' as const) : ('opd' as const),
+      year: Number(year),
+      gender: gender || undefined,
+    }),
+    [type, year, gender],
   )
   const { data, status, error, reload } = useResource(reportsService.departmentCounts, query)
 
   return (
     <div className="flex flex-col gap-4">
-      <PrintHeading title={`${query.type.toUpperCase()} patients by department`} period={`Year ${year}`} />
-      <div className="no-print grid gap-3 sm:grid-cols-2">
-        <SelectField
+      <FilterBar>
+        <FilterSelect
           label="Patients"
           options={[
             { value: 'opd', label: 'OPD' },
@@ -48,7 +47,7 @@ export function DepartmentCountsReport() {
           value={type}
           onChange={(event) => setType(event.target.value)}
         />
-        <TextField
+        <FilterInput
           label="Year"
           inputMode="numeric"
           maxLength={4}
@@ -56,53 +55,60 @@ export function DepartmentCountsReport() {
           onChange={(event) => setYear(event.target.value)}
           error={valid ? undefined : 'Enter a year such as 2026.'}
         />
-      </div>
+        <FilterSelect
+          label="Gender"
+          placeholder="All"
+          options={[
+            { value: 'male', label: 'Male' },
+            { value: 'female', label: 'Female' },
+          ]}
+          value={gender}
+          onChange={(event) => setGender(event.target.value)}
+        />
+      </FilterBar>
       {valid && (
         <ResourceView status={status} error={error} onRetry={reload} loadingMessage="Loading the report…">
-          {data &&
-            (data.rows.length === 0 ? (
-              <EmptyState title="Nothing to show" description="No patients were registered in this year." />
-            ) : (
-              <div className={WRAPPER}>
-                <table className={TABLE}>
-                  <thead className="bg-primary/10 text-secondary">
-                    <tr>
-                      <th>Department</th>
-                      {MONTHS.map((month) => (
-                        <th key={month} className="text-right">
-                          {month}
-                        </th>
-                      ))}
-                      <th className="text-right">Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.rows.map((row) => (
-                      <tr key={row.departmentId}>
-                        <td className="font-semibold">{row.department}</td>
-                        {row.months.map((count, index) => (
-                          <td key={MONTHS[index]} className="text-right">
-                            {count || '—'}
-                          </td>
-                        ))}
-                        <td className="text-right font-semibold">{row.total}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr className="font-semibold text-secondary">
-                      <td>All departments</td>
-                      {MONTHS.map((month, index) => (
-                        <td key={month} className="text-right">
-                          {data.rows.reduce((sum, row) => sum + row.months[index], 0)}
-                        </td>
-                      ))}
-                      <td className="text-right">{data.rows.reduce((sum, row) => sum + row.total, 0)}</td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            ))}
+          {data && (
+            <ReportSheet
+              title={`Central ${query.type.toUpperCase()} Register`}
+              centered
+              columnCount={13}
+              notes={
+                <>
+                  <h3>
+                    <i>
+                      Patients in the calendar year ( 1st Jan. {year} - 31st Dec. {year})
+                    </i>
+                  </h3>
+                  <h3 className="capitalize">Gender:{gender}</h3>
+                </>
+              }
+              head={
+                <tr>
+                  <th className="w-1/4 !text-left">Department Name</th>
+                  {MONTHS.map((month) => (
+                    <th key={month}>{month}</th>
+                  ))}
+                </tr>
+              }
+            >
+              {data.rows.length === 0 && <EmptyRow columnCount={13} />}
+              {data.rows.map((row) => (
+                <tr key={row.departmentId}>
+                  <th className="!text-left">{row.department}</th>
+                  {row.months.map((count, index) => (
+                    <td key={MONTHS[index]}>{count || '-'}</td>
+                  ))}
+                </tr>
+              ))}
+              <tr>
+                <th></th>
+                {MONTHS.map((month, index) => (
+                  <th key={month}>{data.rows.reduce((sum, row) => sum + row.months[index], 0)}</th>
+                ))}
+              </tr>
+            </ReportSheet>
+          )}
         </ResourceView>
       )}
     </div>
@@ -111,9 +117,9 @@ export function DepartmentCountsReport() {
 
 function MonthField({ month, onChange }: { month: string; onChange: (value: string) => void }) {
   return (
-    <div className="no-print max-w-xs">
-      <TextField label="Month" type="month" value={month} onChange={(event) => onChange(event.target.value)} />
-    </div>
+    <FilterBar>
+      <FilterInput label="Month" type="month" value={month} onChange={(event) => onChange(event.target.value)} />
+    </FilterBar>
   )
 }
 
@@ -124,60 +130,58 @@ export function BedOccupancyReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PrintHeading title="IPD bed occupancy" period={month} />
       <MonthField month={month} onChange={setMonth} />
-      <p className="text-sm font-medium">
-        A = admitted that day, D = discharged that day, M = patients in the hospital at midnight.
-      </p>
       {valid && (
         <ResourceView status={status} error={error} onRetry={reload} loadingMessage="Loading the report…">
           {data && (
-            <div className={WRAPPER}>
-              <table className={TABLE}>
-                <thead className="bg-primary/10 text-secondary">
+            <ReportSheet
+              title=" IPD Midnight Report "
+              centered
+              columnCount={4 + data.departments.length * 3}
+              notes={
+                <>
+                  <h2>IPD midnight patient list of {month}</h2>
+                  <h4>
+                    <i>IPD UNIT:--- All</i>
+                  </h4>
+                </>
+              }
+              head={
+                <>
                   <tr>
-                    <th rowSpan={2}>Date</th>
-                    <th colSpan={3} className="text-center">
-                      All
-                    </th>
+                    <th className="w-[120px]"></th>
+                    <th colSpan={3}>Total</th>
                     {data.departments.map((department) => (
-                      <th key={department.id} colSpan={3} className="text-center">
+                      <th key={department.id} colSpan={3}>
                         {department.name}
                       </th>
                     ))}
                   </tr>
                   <tr>
-                    {['all', ...data.departments.map((department) => String(department.id))].flatMap((key) =>
-                      ['A', 'D', 'M'].map((letter) => (
-                        <th key={`${key}${letter}`} className="text-right">
-                          {letter}
-                        </th>
-                      )),
+                    <th className="w-1/5">Date Time</th>
+                    {['Total', ...data.departments.map((department) => department.id)].flatMap((group) =>
+                      ['DP', 'AP', 'MP.'].map((label) => <th key={`${group}-${label}`}>{label}</th>),
                     )}
                   </tr>
-                </thead>
-                <tbody>
-                  {data.days.map((day) => (
-                    <tr key={day.date}>
-                      <td className="font-semibold">{day.date.slice(8)}</td>
-                      <td className="text-right">{day.total.admitted}</td>
-                      <td className="text-right">{day.total.discharged}</td>
-                      <td className="text-right">{day.total.midnight}</td>
-                      {data.departments.flatMap((department) => {
-                        const counts = day.departments[department.id]
-                        return [counts?.admitted ?? 0, counts?.discharged ?? 0, counts?.midnight ?? 0].map(
-                          (count, index) => (
-                            <td key={`${department.id}${index}`} className="text-right">
-                              {count}
-                            </td>
-                          ),
-                        )
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                </>
+              }
+            >
+              {data.days.length === 0 && <EmptyRow columnCount={4 + data.departments.length * 3} />}
+              {data.days.map((day) => (
+                <tr key={day.date}>
+                  <td>{formatSheetKey(day.date)}</td>
+                  <td>{day.total.discharged}</td>
+                  <td>{day.total.admitted}</td>
+                  <td>{day.total.midnight}</td>
+                  {data.departments.flatMap((department) => {
+                    const counts = day.departments[department.id]
+                    return [counts?.discharged ?? 0, counts?.admitted ?? 0, counts?.midnight ?? 0].map(
+                      (value, index) => <td key={`${department.id}-${index}`}>{value}</td>,
+                    )
+                  })}
+                </tr>
+              ))}
+            </ReportSheet>
           )}
         </ResourceView>
       )}
@@ -192,50 +196,52 @@ export function OpdDailyCountReport() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PrintHeading title="OPD patients per day" period={month} />
       <MonthField month={month} onChange={setMonth} />
       {valid && (
         <ResourceView status={status} error={error} onRetry={reload} loadingMessage="Loading the report…">
           {data && (
-            <div className={WRAPPER}>
-              <table className={TABLE}>
-                <thead className="bg-primary/10 text-secondary">
+            <ReportSheet
+              title=" OPD Daily Report "
+              centered
+              columnCount={2 + data.departments.length}
+              notes={
+                <>
+                  <h2>OPD Daily patient list of {month}</h2>
+                  <h4>
+                    <i>OPD UNIT:--- All</i>
+                  </h4>
+                </>
+              }
+              head={
+                <>
                   <tr>
-                    <th>Date</th>
-                    <th className="text-right">Total</th>
+                    <th className="w-[120px]"></th>
+                    <th>Total</th>
                     {data.departments.map((department) => (
-                      <th key={department.id} className="text-right">
-                        {department.name}
-                      </th>
+                      <th key={department.id}>{department.name}</th>
                     ))}
                   </tr>
-                </thead>
-                <tbody>
-                  {data.days.map((day) => (
-                    <tr key={day.date}>
-                      <td className="font-semibold">{day.date.slice(8)}</td>
-                      <td className="text-right font-semibold">{day.total}</td>
-                      {data.departments.map((department) => (
-                        <td key={department.id} className="text-right">
-                          {day.departments[department.id] ?? 0}
-                        </td>
-                      ))}
-                    </tr>
+                  <tr>
+                    <th className="w-1/5">Date Time</th>
+                    <th>Total.</th>
+                    {data.departments.map((department) => (
+                      <th key={department.id}>Total.</th>
+                    ))}
+                  </tr>
+                </>
+              }
+            >
+              {data.days.length === 0 && <EmptyRow columnCount={2 + data.departments.length} />}
+              {data.days.map((day) => (
+                <tr key={day.date}>
+                  <td>{formatSheetKey(day.date)}</td>
+                  <td>{day.total}</td>
+                  {data.departments.map((department) => (
+                    <td key={department.id}>{day.departments[department.id] ?? 0}</td>
                   ))}
-                </tbody>
-                <tfoot>
-                  <tr className="font-semibold text-secondary">
-                    <td>Month</td>
-                    <td className="text-right">{data.days.reduce((sum, day) => sum + day.total, 0)}</td>
-                    {data.departments.map((department) => (
-                      <td key={department.id} className="text-right">
-                        {data.days.reduce((sum, day) => sum + (day.departments[department.id] ?? 0), 0)}
-                      </td>
-                    ))}
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
+                </tr>
+              ))}
+            </ReportSheet>
           )}
         </ResourceView>
       )}

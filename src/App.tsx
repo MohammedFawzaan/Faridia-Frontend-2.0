@@ -4,6 +4,7 @@ import { FullPageLoader } from '@/components/ui/Loaders'
 import { AppLayout } from '@/layouts/AppLayout'
 import { AuthLayout } from '@/layouts/AuthLayout'
 import { PrintLayout } from '@/layouts/PrintLayout'
+import { ReportLayout } from '@/layouts/ReportLayout'
 import { RootLayout } from '@/layouts/RootLayout'
 import RouteErrorPage from '@/pages/RouteErrorPage'
 import { PublicOnly, RequireAuth, RequirePasswordSet, RequireRole } from '@/routes/guards'
@@ -156,10 +157,7 @@ const router = createBrowserRouter([
                   },
                   {
                     element: <RequireRole roles={REPORT_ROLES} />,
-                    children: [
-                      { path: '/reports', element: <ReportsPage /> },
-                      { path: '/reports/:report', element: <ReportPage /> },
-                    ],
+                    children: [{ path: '/reports', element: <ReportsPage /> }],
                   },
                   {
                     element: <RequireRole roles={OWN_COLLECTION_ROLES} />,
@@ -173,6 +171,15 @@ const router = createBrowserRouter([
                       { path: '/patients/new', element: <PatientNewPage /> },
                       { path: '/patients/:patientId/edit', element: <PatientEditPage /> },
                     ],
+                  },
+                ],
+              },
+              {
+                element: <ReportLayout />,
+                children: [
+                  {
+                    element: <RequireRole roles={REPORT_ROLES} />,
+                    children: [{ path: '/reports/:report', element: <ReportPage /> }],
                   },
                 ],
               },
