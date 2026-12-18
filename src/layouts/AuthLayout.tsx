@@ -33,10 +33,20 @@ export function AuthLayout() {
             ))}
           </ul>
         </div>
+        <img
+          src="/hospital.png"
+          alt=""
+          className="relative w-full rounded-box bg-white object-cover shadow-xl ring-4 ring-white/30"
+        />
         <p className="relative text-sm">Faridia 2.0 · Hospital management</p>
       </aside>
 
       <main className="flex flex-col items-center justify-center bg-base-100 px-4 py-10 sm:px-8">
+        <img
+          src="/hospital.png"
+          alt=""
+          className="mb-6 w-full max-w-md rounded-box object-cover shadow-md ring-1 ring-base-300 lg:hidden"
+        />
         <div className="mb-6 flex flex-col items-center text-center lg:hidden">
           <Logo size="lg" />
           <h1 className="mt-2 text-3xl text-secondary">Faridia Hospital</h1>

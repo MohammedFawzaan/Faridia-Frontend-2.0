@@ -81,7 +81,7 @@ export function AppLayout() {
                 {initialsOf(user.name)}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="truncate font-semibold">{user.name}</p>
+                <p className="break-words font-semibold leading-tight">{user.name}</p>
                 <p className="text-sm">{ROLE_LABELS[user.role]}</p>
               </div>
               <button
